@@ -998,3 +998,541 @@ class JournalConnector:
     def _close_download_target(self, target: tuple[str, str] | None) -> None:
         if not target or self._client is None:
             return
+        kind, identifier = target
+        try:
+            if kind == 'cdp' and self._browser_client is not None:
+                self._browser_client.call('Target.closeTarget', {'targetId': identifier}, timeout=6)
+            elif kind == 'cdp-popup':
+                self._client.call('Runtime.evaluate', {
+                    'expression': "if (window.__schoolMarksDownloadTab && !window.__schoolMarksDownloadTab.closed) window.__schoolMarksDownloadTab.close(); window.__schoolMarksDownloadTab = null;",
+                    'returnByValue': True,
+                }, timeout=6)
+            elif kind == 'bidi':
+                self._client.call('browsingContext.close', {'context': identifier}, timeout=6)
+        except Exception as exc:
+            LOGGER.debug('Could not close temporary attachment tab: %s', exc)
+
+    def close_last_download_tab(self) -> None:
+        target, self._last_download_target = self._last_download_target, None
+        self._close_download_target(target)
+        self._last_opened_attachment_url = ''
+
+    def open_url_in_new_tab(self, url: str) -> bool:
+        """Open a web-only attachment in a separate tab, preserving the diary tab."""
+        target = self._open_download_target(url)
+        if target is None:
+            return False
+        self._last_download_target = target
+        self._last_opened_attachment_url = str(url)
+        return True
+
+    def download_attachment_in_session(
+        self, url: str, filename: str, destination: str | Path | None = None, timeout: float = 45.0,
+    ) -> Path | None:
+        """Download through the authenticated browser's native download manager.
+
+        The attachment is opened in a temporary tab, never in the diary tab. The
+        browser's own profile/session handles cookies, service workers and PDF
+        handling; successful downloads are renamed to the supplied filename.
+        """
+        url = _safe_attachment_url(url)
+        parsed = urlsplit(url)
+        if parsed.scheme.casefold() != 'https' or not parsed.hostname or parsed.username or parsed.password:
+            raise ValueError('Вложение должно иметь безопасную HTTPS-ссылку.')
+        self._last_opened_attachment_url = ''
+        if self._client is None:
+            return None
+        folder = Path(destination) if destination else self._download_folder()
+        folder.mkdir(parents=True, exist_ok=True)
+        before = _download_snapshot(folder)
+        self._prepare_browser_download(folder)
+        target = self._open_download_target(url)
+        if target is None:
+            return None
+        self._last_download_target = target
+        downloaded = _wait_for_download_file(folder, before, time.time_ns(), timeout=timeout)
+        if downloaded is None:
+            # A provider may expose an online viewer rather than a file response.
+            # Keep that viewer in its own tab and leave the diary page untouched.
+            self._last_download_target = target
+            self._last_opened_attachment_url = url
+            return None
+
+        requested = _unique_download_target(folder, filename)
+        if downloaded.name != requested.name:
+            try:
+                os.replace(downloaded, requested)
+                downloaded = requested
+            except OSError as exc:
+                LOGGER.debug('Could not rename downloaded attachment: %s', exc)
+        self._close_download_target(target)
+        self._last_download_target = None
+        self._last_opened_attachment_url = ''
+        return downloaded
+
+    def open_url_in_session(self, url: str) -> bool:
+        """Compatibility alias: web-only attachments open in a separate tab."""
+        return self.open_url_in_new_tab(url)
+
+    def _navigate_to_homework(self) -> None:
+        """Open the portal's verified homework route and let the API capture run.
+
+        The old implementation tried to discover a navigation control by its
+        visible Russian label. In Firefox the menu is sometimes collapsed or
+        not rendered yet; that path could throw before the homework API request
+        was ever made. The HAR supplied for this portal confirms the canonical
+        route /school/homework, so navigate to it through the browser protocol
+        directly, just as we do for the marks page.
+        """
+        client = self._client
+        if client is None:
+            self.on_status('Браузер ещё не подключён.')
+            return
+        try:
+            if self._protocol == 'cdp':
+                client.call('Page.navigate', {'url': HOMEWORK_URL}, timeout=20)
+            elif self._protocol == 'bidi':
+                if not self._bidi_context:
+                    raise CaptureError('Firefox не вернул идентификатор страницы.')
+                client.call('browsingContext.navigate', {
+                    'context': self._bidi_context,
+                    'url': HOMEWORK_URL,
+                    'wait': 'none',
+                }, timeout=20)
+            else:
+                raise CaptureError('Неизвестный протокол подключения к браузеру.')
+            self.on_status('Открываю раздел домашних заданий. Получаю задания и вложения…')
+        except Exception as exc:
+            # Keep the diagnostic useful without ever logging cookies, headers,
+            # or signed attachment URLs.
+            reason = type(exc).__name__
+            self.on_status(
+                'Не удалось открыть раздел домашних заданий '
+                f'({reason}). Проверьте авторизацию и повторите попытку.'
+            )
+            LOGGER.exception('Homework route navigation failed (%s)', reason)
+
+    def _on_cdp_event(self, message: dict[str, Any]) -> None:
+        method = message.get('method')
+        params = message.get('params') or {}
+        request_id = str(params.get('requestId') or '')
+        if method == 'Network.requestWillBeSent' and request_id:
+            request = params.get('request') or {}
+            if is_relevant_school_api_response(str(request.get('url', '')), str(request.get('method', ''))):
+                self._cdp_requests[request_id] = {'url': request.get('url', ''), 'method': request.get('method', '')}
+        elif method == 'Network.responseReceived' and request_id and request_id in self._cdp_requests:
+            response = params.get('response') or {}
+            self._cdp_requests[request_id]['status'] = int(response.get('status') or 0)
+            self._cdp_requests[request_id]['mime_type'] = str(response.get('mimeType') or (response.get('headers') or {}).get('content-type') or '').casefold()
+        elif method == 'Network.loadingFinished' and request_id:
+            tracked = self._cdp_requests.pop(request_id, None)
+            if tracked and int(tracked.get('status') or 0) == 200:
+                self._executor.submit(self._fetch_cdp_body, request_id)
+        elif method == 'Network.loadingFailed' and request_id:
+            self._cdp_requests.pop(request_id, None)
+        if len(self._cdp_requests) > 2000:
+            self._cdp_requests.clear()
+
+    def _fetch_cdp_body(self, request_id: str) -> None:
+        client = self._client
+        if client is None or self._stop.is_set():
+            return
+        try:
+            result = client.call('Network.getResponseBody', {'requestId': request_id}, timeout=25)
+            body = result.get('body', '')
+            if result.get('base64Encoded'):
+                raw = base64.b64decode(body)
+            else:
+                raw = str(body).encode('utf-8')
+            self._process_response_bytes(raw)
+        except Exception:
+            self.on_status('Не удалось прочитать ответ дневника. Попробуйте обновить оценки.')
+
+    def _on_bidi_event(self, message: dict[str, Any]) -> None:
+        if message.get('method') != 'network.responseCompleted':
+            return
+        params = message.get('params') or {}
+        request = params.get('request') or {}
+        response = params.get('response') or {}
+        url = str(request.get('url') or response.get('url') or '')
+        method = str(request.get('method') or '')
+        request_id = str(request.get('request') or '')
+        if not is_relevant_school_api_response(url, method):
+            if request_id and self._bidi_collector:
+                self._executor.submit(self._discard_bidi_body, request_id)
+            return
+        status = int(response.get('status') or 0)
+        if status == 200 and request_id:
+            self._executor.submit(self._fetch_bidi_body, request_id)
+        elif status:
+            self.on_status('Портал ответил ошибкой. Проверьте вход и попробуйте ещё раз.')
+
+    def _discard_bidi_body(self, request_id: str) -> None:
+        client = self._client
+        collector = self._bidi_collector
+        if client is None or self._stop.is_set() or not collector:
+            return
+        try:
+            client.call('network.disownData', {
+                'dataType': 'response',
+                'collector': collector,
+                'request': request_id,
+            }, timeout=5)
+        except Exception:
+            pass
+
+    def _fetch_bidi_body(self, request_id: str) -> None:
+        client = self._client
+        if client is None or self._stop.is_set():
+            return
+        try:
+            result = client.call('network.getData', {
+                'dataType': 'response',
+                'collector': self._bidi_collector,
+                'request': request_id,
+                'disown': True,
+            }, timeout=25)
+            encoded = result.get('bytes') or {}
+            if encoded.get('type') == 'base64':
+                raw = base64.b64decode(encoded.get('value', ''))
+            else:
+                raw = str(encoded.get('value', '')).encode('utf-8')
+            self._process_response_bytes(raw)
+        except Exception:
+            self.on_status('Не удалось прочитать ответ Firefox. Обновите Firefox и повторите попытку.')
+
+    @staticmethod
+    def _contains_obj_type(parsed: Any, wanted: str) -> bool:
+        stack = [parsed]
+        visited: set[int] = set()
+        while stack:
+            node = stack.pop()
+            if isinstance(node, dict):
+                marker = id(node)
+                if marker in visited:
+                    continue
+                visited.add(marker)
+                lowered = {str(key).casefold(): value for key, value in node.items()}
+                if str(lowered.get('obj_type') or '').casefold() == wanted.casefold():
+                    return True
+                stack.extend(value for value in node.values() if isinstance(value, (dict, list)))
+            elif isinstance(node, list):
+                marker = id(node)
+                if marker in visited:
+                    continue
+                visited.add(marker)
+                stack.extend(value for value in node if isinstance(value, (dict, list)))
+        return False
+
+    def _process_response_bytes(self, body: bytes) -> None:
+        if not body or len(body) > MAX_RESPONSE_BYTES:
+            return
+        try:
+            parsed = json.loads(body.decode('utf-8-sig'))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return
+        rows = sanitize_datamart_payload(parsed)
+        local_catalog, local_relations, local_links = extract_material_context(parsed)
+        source_payload = extract_homework_source_payload(parsed)
+        has_homework_object = (
+            bool(homework := sanitize_lesson_objects(
+                parsed, local_catalog, local_relations, local_links,
+            ))
+            or self._contains_obj_type(parsed, 'student_homeworks_materials')
+        )
+        context_changed = False
+        replace_grades = False
+
+        with self._refresh_all_lock:
+            refresh_mode_at_capture = bool(self._refresh_all_mode or self._homework_phase)
+            # Every valid marks page belongs to the currently open diary session.
+            # Do not require a synthetic student/profile key: a full refresh is
+            # collected and replaces the single local snapshot at completion.
+            has_valid_marks = bool(rows)
+            if self._replace_grades_pending and has_valid_marks:
+                replace_grades = True
+                self._replace_grades_pending = False
+
+            for source, target in (
+                (local_catalog, self._material_catalog_cache),
+                (local_relations, self._homework_materials_cache),
+                (local_links, self._homework_links_cache),
+            ):
+                for key, items in source.items():
+                    bucket = target.setdefault(key, [])
+                    for item in items:
+                        if item not in bucket:
+                            bucket.append(item)
+                            context_changed = True
+            if source_payload:
+                # Store only homework/lesson records, not the complete API response.
+                self._homework_source_cache.append(source_payload)
+                self._homework_source_cache = self._homework_source_cache[-30:]
+
+            cached_payloads = list(self._homework_source_cache)
+            material_catalog = {key: list(value) for key, value in self._material_catalog_cache.items()}
+            homework_materials = {key: list(value) for key, value in self._homework_materials_cache.items()}
+            homework_links = {key: list(value) for key, value in self._homework_links_cache.items()}
+
+        # Re-run the in-memory joins when a material catalog or link arrives after
+        # the homework record. The DB upsert replaces the filename-only row with
+        # the resolved direct HTTPS attachment on the next inbox poll.
+        homework_by_key: dict[str, dict[str, Any]] = {}
+        for payload in cached_payloads:
+            for record in sanitize_lesson_objects(
+                payload, material_catalog, homework_materials, homework_links,
+            ):
+                key = str(record.get('_local_key') or '')
+                if not key:
+                    key = hashlib.sha256(
+                        json.dumps(record, ensure_ascii=False, sort_keys=True, default=str).encode('utf-8')
+                    ).hexdigest()
+                homework_by_key[key] = record
+        homework = list(homework_by_key.values())
+
+        with self._refresh_all_lock:
+            # Do not leave the marks page after an empty interval, an unrelated
+            # student_marks envelope, or an account-ambiguous response.
+            continue_homework = (
+                self._refresh_all_mode and has_valid_marks
+            )
+            if continue_homework:
+                self._refresh_all_mode = False
+                self._homework_phase = True
+            finish_homework = (
+                self._homework_phase and has_homework_object
+                and not continue_homework
+            )
+            if finish_homework:
+                self._homework_phase = False
+            refresh_session_id = self._refresh_session_id
+
+        should_capture = bool(rows or homework or continue_homework or finish_homework or replace_grades)
+        if context_changed and cached_payloads:
+            should_capture = True
+        if not should_capture:
+            return
+        write_sanitized_capture(
+            self.inbox_dir, rows, homework,
+            replace_grades=replace_grades,
+            refresh_complete=finish_homework,
+            refresh_session_id=refresh_session_id,
+        )
+        self.on_capture(len(rows))
+        if continue_homework:
+            self._commands.put('homework')
+
+    def find_material_url_by_name(self, filename: str) -> str:
+        """Resolve a filename to a real HTTPS href in the authenticated diary DOM.
+
+        The method only inspects the rendered page; it never clicks or navigates
+        the diary tab. A missing href remains missing rather than being guessed.
+        """
+        name = str(filename or '').strip()
+        if not name or len(name) > 240 or self._client is None:
+            return False
+        expression = r"""(async () => {
+          const wanted = __FILENAME__;
+          const norm = value => String(value || '').normalize('NFKC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('ru');
+          const styleOf = el => (el.ownerDocument.defaultView || window).getComputedStyle(el);
+          const visible = el => {
+            if (!el || !el.getBoundingClientRect) return false;
+            const rect = el.getBoundingClientRect();
+            const style = styleOf(el);
+            return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+          };
+          const hasFrameworkClick = el => {
+            for (const key of Object.keys(el)) {
+              const value = el[key];
+              if (key.startsWith('__reactProps$') && typeof value?.onClick === 'function') return true;
+              if (key === '_vei' && typeof value?.onClick === 'function') return true;
+              if (key === '__vnode' && typeof value?.props?.onClick === 'function') return true;
+            }
+            return false;
+          };
+          const hasClickBehavior = el => el.matches(selectors) || hasFrameworkClick(el) ||
+            styleOf(el).cursor === 'pointer' ||
+            /file|material|attach|download|document|resource/i.test(String(el.className || ''));
+          const roots = [document];
+          for (const frame of document.querySelectorAll('iframe')) {
+            try { if (frame.contentDocument) roots.push(frame.contentDocument); } catch (_) {}
+          }
+          const selectors = 'a[href],button,[role="link"],[role="button"],[download],[data-href],[data-url],[data-download-url],[onclick],[tabindex]';
+          const candidates = [];
+          for (const root of roots) {
+            for (const el of root.querySelectorAll('*')) {
+              if (!visible(el)) continue;
+              const text = norm(el.innerText || el.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('download'));
+              if (!text || !(text === wanted || text.includes(wanted))) continue;
+              // Prefer the smallest exact text node/container. Clicking the
+              // inner node bubbles to React/Vue handlers on its parent card.
+              const exact = text === wanted;
+              let clickable = false;
+              let clickTarget = el;
+              for (let depth = 0, parent = el; depth <= 5 && parent; depth++, parent = parent.parentElement) {
+                if (hasClickBehavior(parent)) {
+                  clickable = true;
+                  clickTarget = parent;
+                  break;
+                }
+              }
+              let size = text.length;
+              let parent = el;
+              for (let depth = 0; depth < 5 && parent.parentElement; depth++) {
+                parent = parent.parentElement;
+                if (!visible(parent)) break;
+                const parentText = norm(parent.innerText || parent.textContent);
+                if (parentText === wanted && parentText.length <= 280) {
+                  size = Math.min(size, parentText.length);
+                  if (parent.matches(selectors) || styleOf(parent).cursor === 'pointer') break;
+                }
+              }
+              let link = el.matches('a[href]') ? el : el.closest('a[href]');
+              if (!link) link = el.querySelector('a[href]');
+              const href = link?.href || el.getAttribute('data-href') || el.getAttribute('data-url') ||
+                el.getAttribute('data-download-url') || '';
+              candidates.push({el, link, href, exact, clickable, clickTarget, size});
+            }
+          }
+          candidates.sort((a,b) => Number(b.exact)-Number(a.exact) || Number(b.clickable)-Number(a.clickable) || a.size-b.size);
+          const best = candidates[0];
+          if (!best) return 'not-found';
+          if (!best.href && !best.clickable) return 'not-clickable';
+          if (!best.href) return '';
+          try { return new URL(best.href, best.el.ownerDocument.location.href).href; }
+          catch (_) { return ''; }
+        })()""".replace('__FILENAME__', json.dumps(name, ensure_ascii=False))
+        try:
+            if self._protocol == 'cdp':
+                result = self._client.call('Runtime.evaluate', {
+                    'expression': expression, 'returnByValue': True, 'awaitPromise': True,
+                }, timeout=12)
+                value = (result.get('result') or {}).get('value')
+            elif self._protocol == 'bidi':
+                result = self._client.call('script.evaluate', {
+                    'expression': expression,
+                    'target': {'context': self._bidi_context},
+                    'awaitPromise': True,
+                    'resultOwnership': 'none',
+                }, timeout=12)
+                remote = result.get('result') or {}
+                value = (remote.get('value') or {}).get('value') if isinstance(remote, dict) else None
+            else:
+                value = None
+            safe_value = _safe_attachment_url(value) if isinstance(value, str) else ''
+            if safe_value:
+                return safe_value
+            return ''
+        except Exception:
+            return ''
+
+    def open_material_by_name(self, filename: str) -> bool:
+        """Open a resolved attachment in a temporary browser tab."""
+        url = self.find_material_url_by_name(filename)
+        if not url:
+            return False
+        target = self._open_download_target(url)
+        if target is None:
+            return False
+        self._last_opened_attachment_url = url
+        return True
+
+    def download_material_by_name(
+        self, filename: str, destination: str | Path | None = None, timeout: float = 45.0,
+    ) -> Path | None:
+        """Resolve a filename to a real href and download it in a temporary tab."""
+        name = str(filename or '').strip()
+        self._last_opened_attachment_url = ''
+        if not name or len(name) > 240 or self._client is None:
+            return None
+        folder = Path(destination) if destination else self._download_folder()
+        folder.mkdir(parents=True, exist_ok=True)
+        before = _download_snapshot(folder)
+        self._prepare_browser_download(folder)
+        target_url = self.find_material_url_by_name(name)
+        if not target_url:
+            return None
+        target = self._open_download_target(target_url)
+        if target is None:
+            return None
+        self._last_download_target = target
+        downloaded = _wait_for_download_file(folder, before, time.time_ns(), timeout=timeout)
+        if downloaded is None:
+            # Keep a web-only viewer in the temporary tab; the diary tab is
+            # never navigated. The UI can accurately tell the user no file came.
+            self._last_download_target = target
+            self._last_opened_attachment_url = target_url
+            return None
+        requested = _unique_download_target(folder, name)
+        if downloaded.name != requested.name:
+            try:
+                os.replace(downloaded, requested)
+                downloaded = requested
+            except OSError as exc:
+                LOGGER.debug('Could not rename material download: %s', exc)
+        self._close_download_target(target)
+        self._last_download_target = None
+        self._last_opened_attachment_url = ''
+        return downloaded
+
+    def _shutdown_browser(self) -> None:
+        browser_client, self._browser_client = self._browser_client, None
+        if browser_client is not None:
+            try:
+                browser_client.close()
+            except Exception:
+                pass
+        self._last_download_context = ''
+        self._last_download_target = None
+        self._last_opened_attachment_url = ''
+        client, self._client = self._client, None
+        if client is not None:
+            try:
+                if self._protocol == 'bidi':
+                    try:
+                        client.call('session.end', {}, timeout=2)
+                    except Exception:
+                        pass
+                client.close()
+            except Exception:
+                pass
+        process, self._process = self._process, None
+        if process is not None and process.poll() is None:
+            try:
+                process.terminate()
+                process.wait(timeout=2)
+            except Exception:
+                try:
+                    process.kill()
+                except Exception:
+                    pass
+        if not self.persist_session and self._browser_slug:
+            shutil.rmtree(self.profile_root / self._browser_slug, ignore_errors=True)
+        self._browser_name = ''
+        self._browser_slug = ''
+        self._protocol = ''
+        self._bidi_context = ''
+        self._bidi_collector = ''
+        self._cdp_requests.clear()
+        with self._refresh_all_lock:
+            self._refresh_all_mode = False
+            self._homework_phase = False
+
+    @staticmethod
+    def _friendly_error(exc: Exception) -> str:
+        if isinstance(exc, CaptureError):
+            return str(exc)
+        text = str(exc).casefold()
+        if 'timeout' in text or 'timed out' in text:
+            return 'Браузер не ответил вовремя. Проверьте интернет и повторите попытку.'
+        if 'connection refused' in text or 'connection reset' in text:
+            return 'Не удалось подключиться к браузеру. Закройте его окно и попробуйте снова.'
+        return 'Не удалось подключиться к дневнику. Проверьте браузер и интернет.'
+
+    def close(self) -> None:
+        self._stop.set()
+        self._commands.put('stop')
+        self._shutdown_browser()
+        self._executor.shutdown(wait=False, cancel_futures=True)
+        if self._worker and self._worker.is_alive() and threading.current_thread() is not self._worker:
+            self._worker.join(timeout=2)
