@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#020202">
+<title>Мои знания</title>
+<style>
+:root{
+ color-scheme:dark;
+ --bg:#020202; --surface:#080808; --surface2:#101010; --surface3:#151515;
+ --line:#353535; --line-soft:#242424; --text:#F7F7F7; --muted:#929292; --soft:#DADADA;
+ --accent:#F2F2F2; --accent-ink:#070707; --field:#070707; --hover:#1C1C1C;
+ --active:#F2F2F2; --active-ink:#070707; --overlay:rgba(0,0,0,.78);
+ --shadow:0 12px 30px rgba(0,0,0,.32); --chart:#F4F4F4; --chart-area:rgba(255,255,255,.10);
+ --grade2:#F4F4F4; --grade3:#F4F4F4; --grade4:#F4F4F4; --grade5:#F4F4F4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Roboto,Arial,sans-serif}
+body{overflow:hidden;color-scheme:dark;transition:none}
+body.light{
+ color-scheme:light;
+ --bg:#EEF1ED; --surface:#F6F8F4; --surface2:#E9EDE8; --surface3:#F0F3EE;
+ --line:#C9CFD8; --line-soft:#E2E5EA; --text:#17191D; --muted:#707783; --soft:#34383F;
+ --accent:#17191D; --accent-ink:#F6F8F4; --field:#F6F8F4; --hover:#EDF2EB;
+ --active:#17191D; --active-ink:#F6F8F4; --overlay:rgba(18,22,18,.48);
+ --shadow:0 10px 24px rgba(24,28,24,.10); --chart:#2F7048; --chart-area:rgba(47,112,72,.14);
+ --grade2:#FBECEF; --grade3:#FFF1E2; --grade4:#EFF7EC; --grade5:#DDEFE4;
+}
+button,input,select{font:inherit}
+button{cursor:pointer;transition:background-color .12s ease,border-color .12s ease,color .12s ease,transform .12s ease}
+#app{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;background:var(--bg);position:relative}
+.top{padding:14px 16px 11px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line-soft);background:var(--bg);z-index:2;min-height:67px}
+.brand{min-width:0;flex:1;display:flex;align-items:center;gap:11px}
+.brand-mark{width:37px;height:37px;flex:none;border-radius:11px;background:#050505;color:#fff;display:grid;place-items:center;border:1px solid #292929}
+.brand-mark svg{width:27px;height:19px;display:block}
+.eyebrow{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:750}
+.heading{font-weight:800;font-size:20px;letter-spacing:-.04em;margin-top:3px}
+.round{width:42px;height:42px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;font-size:18px;display:grid;place-items:center;flex:none}.round.active{background:var(--active);border-color:var(--active);color:var(--active-ink)}
+.round:active,.primary:active,.nav button:active,.chip:active{transform:scale(.97)}
+.status{padding:7px 17px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg)}
+.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--soft);margin-right:7px;vertical-align:1px}
+.content{flex:1;overflow:auto;padding:14px 15px 22px;overscroll-behavior:contain;scrollbar-color:#555 transparent;scrollbar-width:thin}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:none}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hero-label{font-size:11px;color:var(--muted);font-weight:650}
+.hero-value{font-size:34px;font-weight:800;letter-spacing:-.06em;margin-top:4px}
+.hero-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.hero-mark{font-size:26px;color:var(--text);opacity:.82}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:17px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:11px 10px;min-width:0}
+.metric small{display:block;color:var(--muted);font-size:9px;line-height:1.35;min-height:25px}
+.metric strong{display:block;font-size:18px;letter-spacing:-.04em;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 2px 9px}
+.section-title{font-size:15px;font-weight:800;letter-spacing:-.025em}
+.muted{color:var(--muted);font-size:11px}
+.filters{display:flex;gap:7px;overflow:auto;padding:2px 0 9px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--soft);border-radius:10px;padding:8px 12px;font-size:11px;font-weight:650}
+.chip.active{background:var(--active);border-color:var(--active);color:var(--active-ink);font-weight:750}
+.search{width:100%;height:43px;background:var(--field);border:1px solid var(--line);border-radius:11px;color:var(--text);padding:0 13px;font-size:12px;outline:none;margin:4px 0 10px}
+.search:focus{border-color:var(--muted)}.search::placeholder{color:var(--muted)}
+.grade-group{margin-bottom:16px}
+.date-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:750;margin:0 4px 8px}
+.grade-card,.hw-card,.subject-card{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:7px;min-width:0;box-shadow:0 1px 0 rgba(255,255,255,.025) inset}
+.grade-card:active,.hw-card:active,.subject-card:active{border-color:var(--muted);background:var(--hover)}
+.grade-number{width:43px;height:43px;border-radius:11px;display:grid;place-items:center;font-size:19px;font-weight:800;flex:none;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+.grade-weight{width:38px;height:34px;flex:none;display:grid;place-items:center;border-radius:16px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-size:11px;font-weight:750}
+.grade-details-value{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;padding:2px 0 10px;border-bottom:1px solid var(--line-soft)}
+.g5{background:var(--grade5);color:#050505;border-color:var(--grade5)}
+.g4{background:var(--grade4);color:#205B3F;border-color:#B8D0B3}
+.g3{background:var(--grade3);color:#86562B;border-color:#D9BD9F}
+.g2{background:var(--grade2);color:#8B414A;border-color:#D9AEB5}
+body:not(.light) .g5,body:not(.light) .g4,body:not(.light) .g3,body:not(.light) .g2{background:#F4F4F4;color:#050505;border-color:#fff}
+.grow{min-width:0;flex:1}.gtitle{font-weight:750;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gmeta{color:var(--muted);font-size:10px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arrow{color:var(--muted);font-size:19px}
+.hw-card{align-items:flex-start;cursor:pointer}.hw-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:var(--surface2);color:var(--text);flex:none;border:1px solid var(--line-soft)}
+.hw-date{font-size:10px;color:var(--muted);font-weight:750;margin-top:6px}.hw-title{font-size:12px;font-weight:800;line-height:1.35}.hw-desc{color:var(--muted);font-size:10px;line-height:1.45;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.file-pill{display:inline-flex;align-items:center;gap:5px;margin:7px 5px 0 0;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:10px;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.primary{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:11px;padding:11px 14px;font-size:12px;font-weight:800}
+.primary:hover{filter:brightness(.94)}.secondary{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:11px;padding:11px 14px;font-size:12px;font-weight:700}.secondary:hover{background:var(--hover);border-color:var(--muted)}.secondary:disabled{opacity:.42}
+.wide{width:100%;margin-top:8px}
+.nav{min-height:54px;flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:7px 14px 8px;border-bottom:1px solid var(--line-soft);background:var(--bg);z-index:3}
+.nav button{min-width:0;min-height:42px;border:1px solid var(--line-soft);background:var(--surface);color:var(--muted);font-size:10px;font-weight:650;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;border-radius:14px;padding:7px 5px;white-space:nowrap}
+.nav button span{font-size:14px;line-height:1}.nav button.active{color:var(--active-ink);background:var(--active);border-color:var(--active);font-weight:800}
+.blank{padding:30px 18px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12px;line-height:1.5;background:var(--surface)}
+.settings-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:9px}
+.settings-title{font-size:12px;font-weight:800;margin-bottom:5px}.settings-copy{font-size:10px;color:var(--muted);line-height:1.5}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0}.setting-row+.setting-row{border-top:1px solid var(--line-soft)}
+.switch{width:46px;height:26px;border-radius:99px;background:var(--line);border:1px solid var(--line);position:relative;flex:none}.switch:after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:var(--surface);transition:.16s}.switch.on{background:var(--active);border-color:var(--active)}.switch.on:after{left:22px;background:var(--active-ink)}
+.subject-card{margin-bottom:7px;cursor:pointer}.subject-name{flex:1;min-width:0;font-size:11px;font-weight:800}.progress{height:5px;background:var(--surface2);border-radius:20px;margin-top:7px;overflow:hidden}.progress i{display:block;height:100%;background:var(--text);border-radius:20px}.avg{font-weight:800;font-size:14px}
+.overlay{position:fixed;inset:0;background:var(--overlay);z-index:90;display:none;align-items:flex-end;justify-content:center;padding:10px}.overlay.show{display:flex}.sheet{width:100%;max-width:740px;max-height:88%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:17px 17px 12px 12px;padding:18px;box-shadow:var(--shadow)}.sheet-grip{width:38px;height:4px;background:var(--muted);opacity:.55;border-radius:10px;margin:-6px auto 15px}.sheet h2{font-size:18px;margin:0 0 6px}.sheet p{white-space:pre-wrap;line-height:1.55;font-size:12px;color:var(--muted)}
+.file-link{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-size:11px;text-align:left}.file-link:active{border-color:var(--muted)}
+.tiny{font-size:9px;color:var(--muted)}.tiny-note{font-size:9px;color:var(--muted);line-height:1.5;margin-top:8px}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:9px 0 15px}.chart-wrap{width:100%;overflow:hidden}.chart-wrap svg{width:100%;height:auto;display:block;overflow:visible}.chart-grid{stroke:var(--line);stroke-width:1}.chart-label{fill:var(--muted);font-size:11px}.chart-line{fill:none;stroke:var(--chart);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-area{fill:var(--chart-area);opacity:1}.chart-point{fill:var(--surface);stroke:var(--chart);stroke-width:2.5}
+.analytics-controls{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin:9px 0}.analytics-controls select,.setting-input{width:100%;min-width:0;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px;font-size:11px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:9px 0 17px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 12px;min-width:0;min-height:76px}
+.metric small{display:block;color:var(--muted);font-size:10px;line-height:1.35;min-height:25px}
+.metric strong{display:block;font-size:21px;letter-spacing:-.04em;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.select-wrap{position:relative;min-width:0;flex:none}
+.select-trigger{width:100%;min-height:39px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:11px;text-align:left;white-space:nowrap}
+.select-trigger:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+.select-caret{color:var(--muted);font-size:13px;flex:none}
+.select-menu{display:none;position:absolute;left:0;top:calc(100% + 6px);min-width:100%;max-width:min(310px,calc(100vw - 34px));max-height:270px;overflow:auto;z-index:30;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:0 16px 38px rgba(0,0,0,.38)}
+.select-wrap.open .select-menu{display:block}
+.select-option{display:block;width:100%;min-height:38px;text-align:left;border:0;border-radius:8px;padding:8px 10px;background:transparent;color:var(--text);font-size:11px;white-space:normal}
+.select-option:active,.select-option.selected{background:var(--active);color:var(--active-ink)}
+.filters{display:flex;gap:7px;flex-wrap:wrap;overflow:visible;padding:2px 0 9px}
+.filters .search{flex:2 1 180px;width:auto;min-width:150px;margin:0;height:39px}.filters .select-wrap{flex:1 1 125px}
+.analytics-controls .select-wrap{width:100%}
+.setting-control .select-wrap{width:92px}
+
+.analytics-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.analytics-kpi{background:var(--surface2);border:1px solid var(--line-soft);border-radius:11px;padding:10px}.analytics-kpi small{display:block;color:var(--muted);font-size:9px}.analytics-kpi strong{display:block;font-size:18px;margin-top:3px}
+.settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.settings-actions button{margin:0}.setting-control{display:flex;align-items:center;gap:8px}.setting-control input[type=number]{width:75px}
+.text-link{color:var(--text);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+
+@media(min-width:620px){.content{padding:18px 22px}.top{padding-left:22px;padding-right:22px}.metrics{gap:10px}.grade-card,.hw-card{padding:13px}.round{width:auto;min-width:46px;padding:0 13px;border-radius:13px}}
+@media(max-width:380px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-controls{grid-template-columns:1fr}.top{padding-left:11px;padding-right:11px}.content{padding-left:11px;padding-right:11px}.heading{font-size:18px}}
+
+.top{position:relative;z-index:12;overflow:visible;min-height:64px;padding:12px 14px 10px;gap:8px}
+.top-actions{display:flex;align-items:center;gap:5px;flex:none}
+.round{width:35px;height:35px;border-radius:10px;font-size:17px;padding:0}
+.round.primary-action{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.round.active{background:var(--active);border-color:var(--active);color:var(--active-ink)}
+.brand-mark{width:35px;height:35px;border-radius:9px;background:#000;color:#fff;border:1px solid #252525}
+.brand-mark svg{width:28px;height:28px}
+.top-menu{display:none;position:absolute;right:12px;top:calc(100% - 3px);z-index:60;min-width:170px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 38px rgba(0,0,0,.4)}
+.top-menu.open{display:block}
+.top-menu button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:var(--text);font-size:12px}
+.top-menu button:active{background:var(--active);color:var(--active-ink)}
+.status{display:none}.status.active{display:block}
+.grade-group{margin-bottom:17px}
+.date-label{display:table;margin:0 auto 9px;padding:7px 17px;border:1px solid var(--line-soft);border-radius:999px;background:var(--surface);font-size:10px;letter-spacing:0;text-transform:none;font-weight:600}
+.grade-group-panel,.homework-group-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:3px 10px;box-shadow:0 1px 0 rgba(255,255,255,.025) inset;overflow:hidden}
+.grade-card{border:0;border-radius:0;background:transparent;padding:10px 8px;margin:0;box-shadow:none;min-height:62px}
+.grade-card+.grade-card{border-top:1px solid var(--line-soft)}
+.grade-card:active{background:var(--hover);border-color:var(--line-soft)}
+.grade-score{position:relative;width:54px;height:48px;flex:none}
+.grade-score .grade-number{position:absolute;left:1px;top:2px;width:43px;height:42px;border-radius:11px}
+.grade-score .grade-weight{position:absolute;right:0;bottom:-1px;width:22px;height:22px;border-radius:50%;font-size:9px;padding:0;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);box-shadow:0 0 0 2px var(--surface)}
+.grade-card .arrow{margin-left:2px;font-size:22px;line-height:1}
+
+.grade-number{width:48px;height:42px;border-radius:12px;border:2px solid var(--line);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--line-soft),0 2px 6px rgba(0,0,0,.14);font-size:19px}
+body:not(.light) .grade-number.g5,body:not(.light) .grade-number.g4,body:not(.light) .grade-number.g3,body:not(.light) .grade-number.g2{background:#080808;color:#F7F7F7;border-color:#666}
+.hw-card{display:block;border:0;border-radius:0;background:transparent;padding:11px 8px;margin:0;box-shadow:none}
+.hw-card+.hw-card{border-top:1px solid var(--line-soft)}
+.hw-card:active{background:var(--hover)}
+.hw-title{font-size:12px;font-weight:800;line-height:1.35}
+.hw-subtitle{font-size:12px;color:var(--text);margin-top:5px;line-height:1.35}
+.hw-desc{font-size:10px;margin-top:7px;-webkit-line-clamp:3}
+.hw-date{font-size:9px;font-weight:650;margin-top:7px}
+.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nav{border-bottom:0;padding:8px 14px 10px;gap:8px}
+.nav button{border-radius:14px;min-height:43px}
+.select-wrap{z-index:1}.select-wrap.open{z-index:35}
+.select-menu{z-index:36}
+@media(max-width:390px){.top{padding-left:9px;padding-right:9px;gap:6px}.top-actions{gap:4px}.round{width:32px;height:32px;border-radius:9px;font-size:15px}.brand{gap:7px}.brand-mark{width:32px;height:32px}.brand-mark svg{width:25px;height:25px}.heading{font-size:17px}.eyebrow{font-size:8px}.nav{padding-left:8px;padding-right:8px;gap:5px}.nav button{font-size:9px;gap:4px;padding-left:3px;padding-right:3px}.nav button span{font-size:12px}}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 108 108" fill="none"><path d="M54 54C43 42 33 33 23 39C13 45 13 63 23 69C33 75 43 66 54 54C65 42 75 33 85 39C95 45 95 63 85 69C75 75 65 66 54 54" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="eyebrow">МОИ ЗНАНИЯ</div><div class="heading" id="pageTitle">Оценки</div></div></div>
+    <div class="top-actions">
+      <button class="round primary-action" title="Подключить дневник" aria-label="Подключить дневник" onclick="login()">↗</button>
+      <button class="round" title="Обновить оценки и ДЗ" aria-label="Обновить оценки и домашние задания" onclick="sync()">⟳</button>
+      <button class="round settings-action" id="settingsAction" title="Настройки" aria-label="Настройки" onclick="navigate('settings')">⚙</button>
+      <button class="round" id="themeAction" title="Сменить тему" aria-label="Сменить тему" onclick="toggleTheme()">☾</button>
+      <button class="round" id="moreAction" title="Дополнительно" aria-label="Дополнительно" onclick="toggleTopMenu()">⋯</button>
+    </div>
+    <div class="top-menu" id="topMenu" aria-hidden="true">
+      <button onclick="navigate('settings');closeTopMenu()">Настройки</button>
+      <button onclick="showAbout();closeTopMenu()">О программе</button>
+    </div>
+  </header>
+  <div class="status" id="status"><i class="status-dot"></i><span>Готово к работе</span></div>
+  <nav class="nav" aria-label="Основные разделы">
+    <button data-tab="grades" class="active" onclick="navigate('grades')"><span>✳</span>Оценки</button>
+    <button data-tab="homework" onclick="navigate('homework')"><span>▤</span>Домашнее задание</button>
+    <button data-tab="analytics" onclick="navigate('analytics')"><span>◷</span>Статистика</button>
+  </nav>
+  <main class="content" id="content"></main>
+</div>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeDetails(false)"><div class="sheet" id="sheet"><div class="sheet-grip"></div><div id="sheetBody"></div></div></div>
+<script>
+'use strict';
+let appData={grades:[],homework:[],stats:{count:0,subjects:[]},status:'Готово',updatedAt:'—'};
+let appPrefs={autoRefresh:false,refreshValue:5,refreshUnit:'мин',persistSession:true,pinEnabled:false,theme:'dark'};
+let lastSnapshotRevision=null;
+let dropdownOptions={};
+const nativeTheme = new URLSearchParams(location.search).get('theme');
+let activeTab='grades',gradeSearch='',hwSearch='',subjectFilter='Все предметы',periodFilter='Все периоды',hwFilter='all',isDark=(nativeTheme ? nativeTheme !== 'light' : true),modalOpen=false;
+let performanceSubject='Все предметы',performancePeriod='month';
+const $=id=>document.getElementById(id);
+function bridge(name,...args){try{const b=window.GradeTrackerApp;if(b&&typeof b[name]==='function')b[name](...args);}catch(e){setStatus('Ошибка связи с Android: '+e.message);}}
+function login(){bridge('login')} function sync(){bridge('sync')}
+function setStatus(s){const value=String(s||'Готово');$('status').innerHTML='<i class="status-dot"></i><span></span>';$('status').querySelector('span').textContent=value;const transient=value!=='Готово'&&value!=='Готово к работе'&&!value.startsWith('Обновление завершено:');$('status').classList.toggle('active',transient);}
+function onAppData(data){if(typeof data==='string'){try{data=JSON.parse(data)}catch(_){return}}const incoming=data||appData;const revision=Number(incoming.snapshotRevision??0);const completed=lastSnapshotRevision!==null&&revision>lastSnapshotRevision;if(lastSnapshotRevision===null)lastSnapshotRevision=revision;if(completed){lastSnapshotRevision=revision;gradeSearch='';hwSearch='';subjectFilter='Все предметы';periodFilter='Все периоды';hwFilter='all';performanceSubject='Все предметы';performancePeriod='month';if(modalOpen)closeDetails(false)}appData=incoming;render();setStatus(appData.status||'Готово');}
+function onPrefs(data){if(typeof data==='string'){try{data=JSON.parse(data)}catch(_){return}}const previous=appPrefs;appPrefs=data||appPrefs;const nextDark=appPrefs.theme!=='light';if(nextDark!==isDark)setTheme(nextDark?'dark':'light',false);const settingsChanged=previous.autoRefresh!==appPrefs.autoRefresh||previous.refreshValue!==appPrefs.refreshValue||previous.refreshUnit!==appPrefs.refreshUnit||previous.persistSession!==appPrefs.persistSession||previous.pinEnabled!==appPrefs.pinEnabled;if(activeTab==='settings'&&settingsChanged)render();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function normalizeSearch(s){return String(s??'').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim()}
+function linkifyText(value){const raw=String(value??''),re=/https:\/\/[^\s<]+/gi;let out='',last=0,m;while((m=re.exec(raw))){let url=m[0].replace(/[),.;!?]+$/,'');out+=esc(raw.slice(last,m.index));out+=`<a class="text-link" href="${esc(url)}" onclick="bridge('openLink',this.href);return false">${esc(url)}</a>`;last=m.index+url.length}return out+esc(raw.slice(last))}
+function fmt(v){return v===null||v===undefined||!Number.isFinite(Number(v))?'—':Number(v).toFixed(2).replace(/\.00$/,'').replace('.',',')}
+function gradeClass(v){let n=Number(v);return n>=4.5?'g5':n>=3.5?'g4':n>=2.5?'g3':'g2'}
+function dateFmt(v){if(!v)return 'Дата не указана';let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);return m?`${m[3]}.${m[2]}.${m[1]}`:v}
+function isoDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function navigate(tab,push=true){if(!['grades','homework','analytics','settings'].includes(tab))return;if(modalOpen)closeDetails(false);if(push&&tab!==activeTab){try{history.pushState({tab},'',`#${tab}`)}catch(_){}}activeTab=tab;render();}
+window.addEventListener('popstate',e=>{if(modalOpen){closeDetails(false);return}activeTab=(e.state&&e.state.tab)||'grades';render();});
+function handleAndroidBack(){if(modalOpen){closeDetails(false);return true}if(activeTab!=='grades'){navigate('grades',false);return true}return false}
+function setTheme(theme,notify=false){const nextDark=theme!=='light';const changed=nextDark!==isDark;isDark=nextDark;document.body.classList.toggle('light',!isDark);document.documentElement.style.colorScheme=isDark?'dark':'light';const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=isDark?'#020202':'#EEF1ED';const themeButton=$('themeAction');if(themeButton){themeButton.textContent=isDark?'☾':'☼';themeButton.title=isDark?'Переключить на светлую тему':'Переключить на тёмную тему';}try{localStorage.setItem('gt-theme',isDark?'dark':'light')}catch(_){}if(notify&&changed)bridge('setTheme',isDark?'dark':'light');}
+try{setTheme(nativeTheme || localStorage.getItem('gt-theme') || 'dark',false)}catch(_){setTheme(nativeTheme||'dark',false)}
+function toggleTopMenu(){const menu=$('topMenu');if(!menu)return;const open=!menu.classList.contains('open');menu.classList.toggle('open',open);menu.setAttribute('aria-hidden',open?'false':'true')}
+function closeTopMenu(){const menu=$('topMenu');if(menu){menu.classList.remove('open');menu.setAttribute('aria-hidden','true')}}
+function showAbout(){openDetails('<div class="tiny">О ПРОГРАММЕ</div><h2>Мои знания</h2><p>Локальный журнал оценок, домашних заданий и успеваемости.</p><div class="setting-row"><span class="tiny">Версия</span><strong>Android Fix34</strong></div><div class="setting-row"><span class="tiny">Хранение</span><strong>Только на устройстве</strong></div>')}
+document.addEventListener('click',e=>{if(!e.target.closest('#topMenu')&&!e.target.closest('#moreAction'))closeTopMenu()});
+function render(){dropdownOptions={};const title={grades:'Оценки',homework:'Домашнее задание',analytics:'Статистика',settings:'Настройки'}[activeTab];$('pageTitle').textContent=title;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));$('settingsAction')?.classList.toggle('active',activeTab==='settings');const c=$('content');if(activeTab==='grades')c.innerHTML=renderGrades();else if(activeTab==='homework')c.innerHTML=renderHomework();else if(activeTab==='analytics')c.innerHTML=renderAnalytics();else c.innerHTML=renderSettings();bindInputs();}
+function customSelect(id,current,options){const normalized=options.map(o=>typeof o==='object'?{value:String(o.value),label:String(o.label)}:{value:String(o),label:String(o)});dropdownOptions[id]=normalized;const selected=normalized.find(o=>o.value===String(current))||normalized[0]||{value:'',label:'—'};return `<div class="select-wrap" data-select-wrap="${esc(id)}"><button type="button" class="select-trigger" onclick="toggleDropdown('${esc(id)}')" aria-haspopup="listbox" aria-expanded="false"><span>${esc(selected.label)}</span><span class="select-caret">▾</span></button><div class="select-menu" role="listbox">${normalized.map((o,i)=>`<button type="button" class="select-option ${o.value===selected.value?'selected':''}" role="option" aria-selected="${o.value===selected.value?'true':'false'}" onclick="chooseDropdown('${esc(id)}',${i})">${esc(o.label)}</button>`).join('')}</div></div>`}
+function toggleDropdown(id){document.querySelectorAll('.select-wrap.open').forEach(el=>{if(el.dataset.selectWrap!==id){el.classList.remove('open');el.querySelector('.select-trigger')?.setAttribute('aria-expanded','false')}});const wrap=Array.from(document.querySelectorAll('.select-wrap')).find(el=>el.dataset.selectWrap===id);if(!wrap)return;const open=!wrap.classList.contains('open');wrap.classList.toggle('open',open);wrap.querySelector('.select-trigger')?.setAttribute('aria-expanded',open?'true':'false')}
+function closeDropdowns(){document.querySelectorAll('.select-wrap.open').forEach(el=>{el.classList.remove('open');el.querySelector('.select-trigger')?.setAttribute('aria-expanded','false')})}
+function chooseDropdown(id,index){const option=(dropdownOptions[id]||[])[Number(index)];if(!option)return;closeDropdowns();if(id==='subjectFilter')subjectFilter=option.value;else if(id==='periodFilter')periodFilter=option.value;else if(id==='performanceSubject')performanceSubject=option.value;else if(id==='performancePeriod')performancePeriod=option.value;else if(id==='refreshUnit')appPrefs.refreshUnit=option.value;render()}
+document.addEventListener('click',e=>{if(!e.target.closest('.select-wrap'))closeDropdowns()});
+function renderHero(){const s=appData.stats||{};const specs=[['Средневзвешенный',s.weighted],['Среднее по предметам',s.meanSubject],['Среднее арифметическое',s.plain],['Оценок',Number(s.count||0)]];return `<div class="stats-grid">${specs.map(([label,value])=>`<div class="metric"><small>${label}</small><strong>${typeof value==='number'?fmt(value):fmt(value)}</strong></div>`).join('')}</div>`}
+function renderGrades(){const grades=appData.grades||[];const subjects=['Все предметы',...new Set(grades.map(g=>g.subject).filter(Boolean).sort((a,b)=>a.localeCompare(b,'ru')))];const periods=['Все периоды',...new Set(grades.map(g=>g.period).filter(x=>x&&x!=='Не указан'))];let items=grades.filter(g=>(subjectFilter==='Все предметы'||g.subject===subjectFilter)&&(periodFilter==='Все периоды'||g.period===periodFilter)&&(!gradeSearch||normalizeSearch([g.subject,g.topic,g.workType,g.workKind,g.period,g.scale,g.date,g.value,g.weight].join(' ')).includes(normalizeSearch(gradeSearch))));items.sort((a,b)=>(b.date||'').localeCompare(a.date||''));const groups={};items.forEach(g=>{const key=g.date||'';(groups[key]||(groups[key]=[])).push(g)});let html=`<div class="section-head" style="margin-top:2px"><div class="section-title">Оценки</div><div class="muted">${items.length} из ${grades.length}</div></div><div class="filters"><input class="search" id="gradeSearch" placeholder="⌕ Поиск по предмету или работе" value="${esc(gradeSearch)}">${customSelect('subjectFilter',subjectFilter,subjects)}${customSelect('periodFilter',periodFilter,periods)}</div>`;if(!items.length)return html+'<div class="blank">Оценок не найдено.<br>Подключи дневник и нажми «Обновить».</div>';for(const [date,list] of Object.entries(groups)){html+=`<section class="grade-group">${date?`<div class="date-label">${dateFmt(date)}</div>`:''}<div class="grade-group-panel">`;for(const g of list){html+=`<div class="grade-card" onclick="showGrade('${esc(g.key)}')"><div class="grade-score"><div class="grade-number ${gradeClass(g.value)}">${fmt(g.value)}</div><div class="grade-weight">${g.weight==null?'—':fmt(g.weight)}</div></div><div class="grow"><div class="gtitle">${esc(g.subject)}</div><div class="gmeta">${esc([g.topic,g.workKind||g.workType].filter(Boolean).join(' · '))}</div></div><div class="arrow">›</div></div>`}html+='</div></section>'}return html;}
+function resetGradeFilters(){gradeSearch='';subjectFilter='Все предметы';periodFilter='Все периоды';render()}
+function renderHomework(){let all=appData.homework||[];const today=new Date();today.setHours(0,0,0,0);const iso=isoDate(today);const monday=new Date(today);monday.setDate(monday.getDate()+(monday.getDay()+6)%7*-1);const sunday=new Date(monday);sunday.setDate(sunday.getDate()+6);let items=all.filter(h=>{const due=h.dueDate||h.lessonDate;const searchText=normalizeSearch([h.subject,h.title,h.description,h.status,h.dueDate,h.lessonDate,h.issueDate,...(h.attachments||[]).map(a=>a.name)].join(' '));if(hwSearch&&!searchText.includes(normalizeSearch(hwSearch)))return false;if(hwFilter==='today')return due===iso;if(hwFilter==='tomorrow'){let d=new Date(today);d.setDate(d.getDate()+1);return due===isoDate(d)}if(hwFilter==='week')return !!due&&due>=isoDate(monday)&&due<=isoDate(sunday);return true});items.sort((a,b)=>(a.dueDate||a.lessonDate||'9999').localeCompare(b.dueDate||b.lessonDate||'9999')||String(a.subject||'').localeCompare(String(b.subject||''),'ru')||String(a.title||'').localeCompare(String(b.title||''),'ru'));const labels={all:'Все задания',today:'На сегодня',tomorrow:'На завтра',week:'На неделю'};let html=`<div class="section-head" style="margin-top:2px"><div class="section-title">Домашнее задание</div><div class="muted">${items.length} заданий</div></div><div class="filters">${[['all','Все задания'],['today','На сегодня'],['tomorrow','На завтра'],['week','На неделю']].map(([k,t])=>`<button class="chip ${hwFilter===k?'active':''}" onclick="setHwFilter('${k}')">${t}</button>`).join('')}</div><input class="search" id="hwSearch" placeholder="Поиск по предмету или заданию" value="${esc(hwSearch)}">`;if(!items.length)return html+'<div class="blank">Заданий не найдено.<br>Проверь фильтр или обнови дневник.</div>';const groups={};for(const h of items){const date=h.dueDate||h.lessonDate||'';(groups[date]||(groups[date]=[])).push(h)}for(const [date,list] of Object.entries(groups)){html+=`<section class="grade-group">${date?`<div class="date-label">${dateFmt(date)}</div>`:''}<div class="homework-group-panel">`;for(const h of list){const files=h.attachments||[];html+=`<div class="hw-card" onclick="showHomework('${esc(h.key)}')"><div class="hw-title">${esc(h.subject)}</div><div class="hw-subtitle">${esc(h.title||'Домашнее задание')}</div><div class="hw-desc">${esc(h.description||'')}</div><div class="hw-date">${files.length?`${files.length} вложений · `:''}${h.status?esc(h.status):'Открыть подробности'}</div></div>`}html+='</div></section>'}return html;}
+function parseISODate(v){if(!/^\d{4}-\d{2}-\d{2}/.test(String(v||'')))return null;const p=v.slice(0,10).split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]);return Number.isNaN(d.getTime())?null:d}
+function buildPerformance(subject,period){const today=new Date();today.setHours(0,0,0,0);const all=(appData.grades||[]).filter(g=>subject==='Все предметы'||g.subject===subject);let undated=0,invalid=0,rows=[];for(const g of all){const d=parseISODate(g.date);const v=Number(g.value);if(!d){undated++;continue}if(!Number.isFinite(v)||v<0||v>100){invalid++;continue}rows.push({date:d,iso:isoDate(d),value:v,period:String(g.period||'').trim()})}if(!rows.length)return {points:[],average:null,count:0,undated,invalid,label:'',shifted:false,quarterFallback:false};rows.sort((a,b)=>a.date-b.date||a.value-b.value);let start,end,label='',shifted=false,quarterFallback=false,selected=rows;if(period==='quarter'){const q=rows.filter(x=>x.period.toLowerCase().includes('четверт'));if(q.length){const latestLabel=[...new Set(q.map(x=>x.period))].sort((a,b)=>{const da=Math.max(...q.filter(x=>x.period===a).map(x=>x.date.getTime()));const db=Math.max(...q.filter(x=>x.period===b).map(x=>x.date.getTime()));return db-da})[0];selected=q.filter(x=>x.period===latestLabel);start=new Date(Math.min(...selected.map(x=>x.date.getTime())));end=new Date(Math.max(...selected.map(x=>x.date.getTime())));label=latestLabel;}else{quarterFallback=true;const pastRows=rows.filter(x=>x.date<=today);const latest=(pastRows.length?pastRows[pastRows.length-1]:rows[rows.length-1]).date;end=new Date(today);start=new Date(today);start.setDate(start.getDate()-91);if(!rows.some(x=>x.date>=start&&x.date<=end)){end=new Date(latest);start=new Date(end);start.setDate(start.getDate()-91);shifted=true}label='Последние 92 дня (четверть не указана в данных)'}}else{const pastRows=rows.filter(x=>x.date<=today);const latest=(pastRows.length?pastRows[pastRows.length-1]:rows[rows.length-1]).date;if(period==='week'){start=new Date(today);start.setDate(start.getDate()-6);end=new Date(today);if(!rows.some(x=>x.date>=start&&x.date<=end)){end=new Date(latest);start=new Date(end);start.setDate(start.getDate()-6);shifted=true}label='Последние 7 дней'}else{const days=period==='year'?365:30;start=new Date(today);start.setDate(start.getDate()-(days-1));end=new Date(today);if(!rows.some(x=>x.date>=start&&x.date<=end)){end=new Date(latest);start=new Date(end);start.setDate(start.getDate()-(days-1));shifted=true}label=period==='year'?'Год':'Месяц'}}const ranged=selected.filter(x=>x.date>=start&&x.date<=end);let sum=0,count=0,points=[];const grouped=new Map();ranged.forEach(x=>{if(!grouped.has(x.iso))grouped.set(x.iso,[]);grouped.get(x.iso).push(x.value)});for(const [date,vals] of [...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){sum+=vals.reduce((a,b)=>a+b,0);count+=vals.length;points.push({date,label:date.slice(8,10)+'.'+date.slice(5,7),average:sum/count,count:vals.length,cumulativeCount:count})}return {points,average:count?sum/count:null,count,undated,invalid,label,quarterLabel:period==='quarter'&&!quarterFallback?label:'',shifted,quarterFallback,start:start?isoDate(start):'',end:end?isoDate(end):''}}
+function chartSvg(result){const pts=result.points||[];if(!pts.length)return '<div class="blank">Нет оценок с корректной датой за выбранный период.</div>';const W=680,H=250,L=42,R=16,T=18,B=36,plotW=W-L-R,plotH=H-T-B;const vals=pts.map(p=>p.average);const low=Math.min(...vals),high=Math.max(...vals);let min,max,step,ticks=[];if(low>=1.5&&high<=5.5){min=1.5;max=5.5;ticks=[2,3,4,5]}else{const spread=Math.max(high-low,.3),margin=Math.max(spread*.16,Math.max(Math.abs(low),Math.abs(high),1)*.035,.15),raw=(spread+2*margin)/4,pow=Math.pow(10,Math.floor(Math.log10(raw))),scaled=raw/pow;step=(scaled<=1?1:scaled<=2?2:scaled<=2.5?2.5:scaled<=5?5:10)*pow;min=Math.floor((low-margin)/step)*step;max=Math.ceil((high+margin)/step)*step;if(max<=min){min=low-.5;max=high+.5}for(let v=min;v<=max+step*.25&&ticks.length<8;v+=step)ticks.push(Number(v.toFixed(8)))}const y=v=>T+(max-v)/(max-min)*plotH;const rangeStart=parseISODate(result.start)||parseISODate(pts[0].date),rangeEnd=parseISODate(result.end)||parseISODate(pts[pts.length-1].date),rangeDays=Math.max(1,(rangeEnd-rangeStart)/86400000);const x=i=>{if(pts.length===1)return L+plotW/2;const d=parseISODate(pts[i].date);return L+(d?Math.max(0,Math.min(1,(d-rangeStart)/86400000/rangeDays)):i/(pts.length-1))*plotW};const poly=pts.map((p,i)=>`${x(i).toFixed(1)},${y(p.average).toFixed(1)}`).join(' ');const area=`${L},${T+plotH} ${poly} ${L+plotW},${T+plotH}`;let grid='';for(const val of ticks){const yy=y(val);grid+=`<line class="chart-grid" x1="${L}" y1="${yy}" x2="${L+plotW}" y2="${yy}"/><text class="chart-label" x="${L-8}" y="${yy+4}" text-anchor="end">${fmt(val)}</text>`}const circles=pts.map((p,i)=>`<circle class="chart-point" cx="${x(i)}" cy="${y(p.average)}" r="4"><title>${dateFmt(p.date)} · ${fmt(p.average)} · ${p.cumulativeCount} оценок</title></circle>`).join('');const first=pts[0].label,last=pts[pts.length-1].label;return `<div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="График накопительного среднего балла">${grid}<polygon class="chart-area" points="${area}"/><polyline class="chart-line" points="${poly}"/>${circles}<text class="chart-label" x="${L}" y="${H-9}">${esc(first)}</text><text class="chart-label" x="${L+plotW}" y="${H-9}" text-anchor="end">${esc(last)}</text></svg></div>`}
+function renderAnalytics(){const s=appData.stats||{},subjects=s.subjects||[],names=['Все предметы',...new Set((appData.grades||[]).map(g=>g.subject).filter(Boolean).sort((a,b)=>a.localeCompare(b,'ru')))];const perf=buildPerformance(performanceSubject,performancePeriod);const range=perf.start&&perf.end?`${dateFmt(perf.start)} — ${dateFmt(perf.end)}`:'за выбранный период';let note=`${range}. Каждая точка показывает накопительное среднее по фактическим датам оценок.`;if(perf.quarterFallback)note+=' Учебная четверть не указана дневником — использованы последние 92 дня.';else if(perf.quarterLabel)note+=` Выбрана последняя четверть из данных: ${perf.quarterLabel}.`;if(perf.shifted)note+=' За текущий интервал оценок нет, показан последний интервал с данными.';if(perf.undated)note+=` Не учтено оценок без даты: ${perf.undated}.`;if(perf.invalid)note+=` Некорректных значений: ${perf.invalid}.`;return `<div class="section-head" style="margin-top:2px"><div class="section-title">Общая статистика</div><div class="muted">${s.count||0} оценок</div></div>${renderHero()}<div class="settings-card"><div class="section-title">Динамика успеваемости</div><div class="analytics-controls">${customSelect('performanceSubject',performanceSubject,names)}${customSelect('performancePeriod',performancePeriod,[{value:'week',label:'Неделя'},{value:'month',label:'Месяц'},{value:'quarter',label:'Четверть'},{value:'year',label:'Год'}])}</div><div class="analytics-kpis"><div class="analytics-kpi"><small>Среднее за период</small><strong>${fmt(perf.average)}</strong></div><div class="analytics-kpi"><small>Оценок с датой</small><strong>${perf.count}</strong></div></div><div class="chart-card">${chartSvg(perf)}</div><div class="tiny-note">${esc(note)}</div></div><div class="section-head"><div class="section-title">Средний балл по предметам</div><div class="muted">${subjects.length} предметов</div></div>${subjects.length?subjects.map(x=>`<div class="subject-card" data-subject="${esc(x.subject)}" onclick="openSubject(this.dataset.subject)"><div class="grow"><div class="subject-name">${esc(x.subject)}</div><div class="progress"><i style="width:${Math.max(0,Math.min(100,(Number(x.weighted??x.average)||0)/5*100))}%"></i></div><div class="tiny">${x.count} оценок · обычное среднее ${fmt(x.plain)}</div></div><div class="avg">${fmt(x.weighted??x.average)}</div><div class="arrow">›</div></div>`).join(''):'<div class="blank">Недостаточно данных для аналитики.</div>'}`}
+function openSubject(subject){subjectFilter=subject;gradeSearch='';periodFilter='Все периоды';navigate('grades')}
+function renderSettings(){return `<div class="settings-card"><div class="settings-title">Подключение к дневнику</div><div class="settings-copy">Вход выполняется на официальном сайте Госуслуг внутри Android WebView. Пароль не считывается трекером; используется авторизованная WebView-сессия.</div><button class="primary wide" onclick="login()">Открыть дневник и войти</button><button class="secondary wide" onclick="sync()">Обновить оценки и ДЗ</button></div><div class="settings-card"><div class="setting-row"><div><div class="settings-title">Тема оформления</div><div class="settings-copy">Тёмная или светлая тема</div></div><button class="switch ${isDark?'on':''}" onclick="toggleTheme()" aria-label="Сменить тему"></button></div><div class="setting-row"><div><div class="settings-title">Сохранять авторизацию</div><div class="settings-copy">Не удалять cookies WebView при выходе из приложения</div></div><button class="switch ${appPrefs.persistSession?'on':''}" onclick="togglePersist()" aria-label="Сохранять авторизацию"></button></div></div><div class="settings-card"><div class="settings-title">Автоматическое обновление</div><div class="setting-row"><div><div class="settings-title">Включить автообновление</div><div class="settings-copy">Обновлять данные, пока приложение открыто</div></div><button class="switch ${appPrefs.autoRefresh?'on':''}" onclick="toggleAuto()" aria-label="Автообновление"></button></div><div class="setting-row"><div class="settings-copy">Интервал</div><div class="setting-control"><input class="setting-input" id="refreshValue" type="number" min="${appPrefs.refreshUnit==='сек'?15:1}" max="3600" value="${appPrefs.refreshValue}">${customSelect('refreshUnit',appPrefs.refreshUnit,['сек','мин'])}</div></div><button class="secondary wide" onclick="saveRefresh()">Сохранить интервал</button><div class="tiny-note">Синхронизация использует авторизованную WebView-сессию и выполняется, пока приложение открыто. При сворачивании приложения таймер приостанавливается. Минимальный интервал — 15 секунд.</div></div><div class="settings-card"><div class="settings-title">Безопасность</div><div class="settings-copy">${appPrefs.pinEnabled?'PIN-код включён.':'PIN-код не установлен.'} PIN блокирует интерфейс при следующем запуске, но не шифрует локальную базу.</div><div class="settings-actions"><button class="secondary" onclick="bridge('setPin')">${appPrefs.pinEnabled?'Изменить PIN':'Установить PIN'}</button><button class="secondary" onclick="bridge('removePin')" ${appPrefs.pinEnabled?'':'disabled'}>Отключить PIN</button></div></div><div class="settings-card"><div class="settings-title">Импорт и экспорт</div><div class="settings-copy">Импорт поддерживает JSON и HAR с ответами дневника. Экспорт сохраняет оценки в CSV с разделителем «;».</div><div class="settings-actions"><button class="secondary" onclick="bridge('importData')">Импорт JSON / HAR</button><button class="secondary" onclick="bridge('exportCsv')">Экспорт CSV</button></div><div class="tiny-note">Импорт добавляет и обновляет записи по их ключам. Синхронизация с дневником, в отличие от импорта, атомарно заменяет весь активный набор.</div></div><div class="settings-card"><div class="settings-title">Локальные данные</div><div class="settings-copy">Один активный дневник. Каждая завершённая синхронизация заменяет все оценки и задания целиком. Данные разных аккаунтов не смешиваются.</div><div class="tiny" style="margin-top:10px">Последнее успешное обновление: ${esc(appData.updatedAt||'—')}</div><button class="secondary wide" onclick="clearData()">Очистить локальные данные</button></div><div class="tiny" style="text-align:center;padding:14px">Мои знания<br>Оценки · статистика · домашнее задание</div>`}
+function setHwFilter(key){hwFilter=key;render()}
+function bindInputs(){const a=$('gradeSearch');if(a)a.addEventListener('input',e=>{gradeSearch=e.target.value;const pos=e.target.selectionStart;render();$('gradeSearch').focus();$('gradeSearch').setSelectionRange(pos,pos)});const b=$('hwSearch');if(b)b.addEventListener('input',e=>{hwSearch=e.target.value;const pos=e.target.selectionStart;render();$('hwSearch').focus();$('hwSearch').setSelectionRange(pos,pos)});}
+function showGrade(key){let g=(appData.grades||[]).find(x=>x.key===key);if(!g)return;const rows=[['Вес',g.weight==null?'—':`×${fmt(g.weight)}`],['Дата',dateFmt(g.date)],['Тема',g.topic||'—'],['Вид работы',g.workKind||g.workType||'—']];openDetails(`<div class="tiny">ОЦЕНКА</div><h2>${esc(g.subject)}</h2><div class="grade-details-value"><span class="tiny">Оценка</span><strong class="grade-number ${gradeClass(g.value)}">${fmt(g.value)}</strong></div>${rows.map(([k,v])=>`<div class="setting-row"><span class="tiny">${esc(k)}</span><strong style="font-size:12px;text-align:right">${esc(v)}</strong></div>`).join('')}`)}
+function showHomework(key){let h=(appData.homework||[]).find(x=>x.key===key);if(!h)return;let files=(h.attachments||[]).map((f,i)=>`<button class="file-link" data-file-index="${i}"><span>↧ &nbsp;${esc(f.name||'Вложение')}</span><span>Скачать</span></button>`).join('');openDetails(`<div class="tiny">${esc(h.subject)} · ${h.dueDate?'Срок '+dateFmt(h.dueDate):'Срок не указан'}</div><h2>${esc(h.title||'Домашнее задание')}</h2><p>${linkifyText(h.description)}</p><div class="setting-row"><span class="tiny">Дата выдачи</span><strong>${dateFmt(h.issueDate)}</strong></div><div class="setting-row"><span class="tiny">Дата урока</span><strong>${dateFmt(h.lessonDate)}</strong></div><div class="setting-row"><span class="tiny">Статус</span><strong>${esc(h.status||'Не указан')}</strong></div><div class="section-head"><div class="section-title">Материалы и файлы</div></div>${files||'<div class="blank">Вложенные файлы не найдены.</div>'}`);document.querySelectorAll('[data-file-index]').forEach(button=>button.addEventListener('click',()=>{let file=(h.attachments||[])[Number(button.dataset.fileIndex)];if(file)download(file.url,file.name||'Вложение')}));}
+function openDetails(html){$('sheetBody').innerHTML=html;$('overlay').classList.add('show');modalOpen=true;try{history.pushState({tab:activeTab,modal:true},'',`#${activeTab}-detail`)}catch(_){}}
+function closeDetails(pop=true){$('overlay').classList.remove('show');modalOpen=false;if(pop&&history.state&&history.state.modal)history.back()}
+function download(url,name){if(url)bridge('download',url,name);else bridge('downloadByName',name)}
+function toggleTheme(){setTheme(isDark?'light':'dark',true);render()}
+function togglePersist(){appPrefs.persistSession=!appPrefs.persistSession;bridge('setPersistSession',appPrefs.persistSession);render()}
+function toggleAuto(){appPrefs.autoRefresh=!appPrefs.autoRefresh;saveRefresh()}
+function saveRefresh(){const input=$('refreshValue');const chosenUnit=appPrefs.refreshUnit==='сек'?'сек':'мин';const minimum=chosenUnit==='сек'?15:1;const value=Math.max(minimum,Math.min(3600,Number(input?.value)||minimum));appPrefs.refreshValue=value;appPrefs.refreshUnit=chosenUnit;bridge('saveAutoRefresh',appPrefs.autoRefresh,value,chosenUnit);setStatus('Настройки автообновления сохранены');render()}
+function clearData(){bridge('clearData')}
+window.setTheme=setTheme;window.handleAndroidBack=handleAndroidBack;window.onAppData=onAppData;window.onPrefs=onPrefs;
+render();bridge('getPrefs');
+</script>
+</body>
+</html>

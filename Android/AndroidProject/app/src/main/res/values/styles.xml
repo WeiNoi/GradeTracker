@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#F2F2F2</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:navigationBarColor">#020202</item>
+        <item name="android:statusBarColor">#020202</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">#020202</item>
+    </style>
+
+    <style name="AppAlertDialogDark" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#F2F2F2</item>
+        <item name="android:textColorPrimary">#F7F7F7</item>
+        <item name="android:textColorSecondary">#929292</item>
+        <item name="android:windowBackground">@drawable/dialog_background_dark</item>
+        <item name="android:backgroundDimAmount">0.66</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+    </style>
+
+    <style name="AppAlertDialogLight" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#17191D</item>
+        <item name="android:textColorPrimary">#17191D</item>
+        <item name="android:textColorSecondary">#707783</item>
+        <item name="android:windowBackground">@drawable/dialog_background_light</item>
+        <item name="android:backgroundDimAmount">0.48</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+    </style>
+</resources>
