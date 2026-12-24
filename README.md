@@ -10,7 +10,7 @@ Download **GradeTracker.exe** from the [latest release](https://github.com/WeiNo
 
 ### Android
 
-An Android release build is not published yet. Build requirements and verification notes are documented in [`Android/README.md`](Android/README.md). The Android source package is being prepared for publication in the repository.
+A debug APK, **MoiZnaniya-debug.apk**, is attached to the [latest release](https://github.com/WeiNoi/GradeTracker/releases/latest). It is intended for testing and is not a production-signed release build. Android source publication is still pending.
 
 ## Platforms
 
@@ -42,13 +42,13 @@ The optional PIN protects the application interface; it does not encrypt the loc
 ## Build from source
 
 - **Windows:** use [`Windows/build_exe.bat`](Windows/build_exe.bat). Requirements and details are documented in [`Windows/README.md`](Windows/README.md).
-- **Android:** the Android project uses Kotlin, Gradle, and Android Studio. See [`Android/README.md`](Android/README.md) for requirements. The source package is not included in this repository revision yet.
+- **Android:** the Android project uses Kotlin, Gradle, and Android Studio. See [`Android/README.md`](Android/README.md) for requirements. The Android source package is not included in this repository revision yet.
 
 Generated executables, APKs, databases, logs, caches, signing keys, and build output are intentionally kept out of the source tree. Release binaries belong in GitHub Release assets.
 
 ## Project status
 
-The Windows desktop release is available. Android build documentation is present, but the Android source package and a distributable APK have not yet been published here.
+The Windows desktop release is available. An Android debug APK is available from the latest release; the Android source package and a production-signed Android build have not yet been published here.
 
 ## Disclaimer
 
