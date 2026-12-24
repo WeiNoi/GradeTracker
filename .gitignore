@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.egg-info/
+.pytest_cache/
+
+# Local build environment and PyInstaller output
+.build-venv/
+.venv/
+venv/
+build/
+dist/
+
+# Build and application logs
+*.log
+
+# Local application data
+*.sqlite
+*.sqlite3
+*.db
+settings.json
+BrowserProfiles/
+Inbox/
+RefreshStaging/
+
+# IDE and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
