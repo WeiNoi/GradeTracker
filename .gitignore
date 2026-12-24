@@ -1,21 +1,17 @@
-# Python
+# Python / Windows
 __pycache__/
 *.py[cod]
 *.pyd
 *.egg-info/
 .pytest_cache/
-
-# Local build environment and PyInstaller output
 .build-venv/
 .venv/
 venv/
 build/
 dist/
-
-# Build and application logs
 *.log
 
-# Local application data
+# Local application data and browser profiles
 *.sqlite
 *.sqlite3
 *.db
@@ -24,9 +20,20 @@ BrowserProfiles/
 Inbox/
 RefreshStaging/
 
-# IDE and operating-system files
+# Android / Gradle
+.gradle/
+.kotlin/
+**/build/
+**/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# IDE and operating system
 .vscode/
 .idea/
+*.iml
 .DS_Store
 Thumbs.db
 Desktop.ini

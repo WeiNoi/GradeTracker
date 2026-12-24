@@ -1,77 +1,55 @@
 # GradeTracker
 
-A Windows desktop app for checking grades and homework from the Gosuslugi My School diary.
+GradeTracker is an independent project with separate desktop and Android applications for viewing grades and homework from the Gosuslugi My School diary.
 
-**Current version:** 0.9.2  
-**Platform:** Windows 10/11, 64-bit
+## Downloads
 
-## Download
+### Windows
 
-Open the [Releases](https://github.com/WeiNoi/Show-/releases) page and download **GradeTracker.exe** from the Assets section of the latest release.
+Download **GradeTracker.exe** from the [latest release](https://github.com/WeiNoi/GradeTracker/releases/latest). The executable is self-contained; Python and Qt do not need to be installed separately.
 
-The executable is self-contained. You do not need to install Python, Qt, or any other runtime separately.
+### Android
+
+The Android application is currently distributed as source code. Open the Android project in Android Studio and build the `app` module. See [`Android/README.md`](Android/README.md) for requirements and build steps. A ready-to-install APK is not attached to the latest release yet.
+
+## Platforms
+
+| Platform | Technology | Source |
+| --- | --- | --- |
+| Windows | Python, PySide6, SQLite, browser automation | [`Windows/`](Windows/) |
+| Android | Kotlin, Android WebView, SQLite | [`Android/SourceProject.zip`](Android/SourceProject.zip) |
+
+The applications are maintained in one repository but have separate platform-specific implementations and local databases. They both connect to the diary service independently; local data is not automatically synchronized between a Windows PC and an Android device.
 
 ## Features
 
-- View grades grouped by date and subject.
-- Search grades by subject, topic, or work type.
-- See average and weighted-average results, subject statistics, and a performance chart.
-- Choose a chart period: week, month, quarter, or year.
-- View homework with filters for all tasks, today, tomorrow, and the next week.
-- Open homework details and available attachments.
-- Refresh grades and homework in one operation.
-- Use either the dark or light theme.
-- Enable an optional PIN screen and automatic refresh.
-- Import supported diary data and export grades to CSV.
+- Grades grouped by subject and date, with search and filters.
+- Homework lists, task details, and attachment handling.
+- Average and weighted-average statistics, subject summaries, and performance charts.
+- Dark and light themes.
+- Optional PIN protection and automatic refresh.
+- Import of supported diary JSON/HAR data and CSV export.
+- Browser-based authentication on Windows and an authenticated WebView session on Android.
 
-## First launch
+Feature availability can differ slightly between platforms. Check the platform-specific source and documentation for the exact implementation.
 
-1. Download GradeTracker.exe from the latest release.
-2. Run the file.
-3. Choose an installed browser and sign in to the diary when it opens.
-4. Return to the app and refresh your data.
+## Data and synchronization
 
-GradeTracker uses an installed browser session. It does not include a built-in browser or provide access to diary content without signing in.
+Each platform keeps its own local data. A diary refresh targets one active diary at a time. A completed refresh replaces the local grades and homework snapshot as a single operation; incomplete or failed refreshes must not leave a mixed snapshot. Import is a separate operation and merges records by their local keys.
 
-Supported browsers include Yandex Browser, Google Chrome, Microsoft Edge, Firefox, Opera, and Opera GX.
+The optional PIN protects the application interface; it does not encrypt the local database or the browser/WebView session.
 
-## Local data
+## Build from source
 
-The application stores its data in:
+- **Windows:** use [`Windows/build_exe.bat`](Windows/build_exe.bat). Requirements and details are documented in [`Windows/README.md`](Windows/README.md).
+- **Android:** open the extracted Android Studio project from [`Android/SourceProject.zip`](Android/SourceProject.zip). Requirements and commands are documented in [`Android/README.md`](Android/README.md).
 
-%LOCALAPPDATA%\SchoolMarks
+Generated executables, APKs, databases, logs, caches, signing keys, and build output are intentionally kept out of the source tree. Release binaries belong in GitHub Release assets.
 
-This folder contains the local SQLite databases, settings, temporary refresh data, and browser profiles created for the app. Back it up before reinstalling Windows or removing application data.
+## Project status
 
-The optional PIN protects access to the application screen. It does **not** encrypt the database files or browser profile.
+The Windows desktop release is available. Android source has been added for review and local builds; an Android release build still needs device-level verification before distribution.
 
-## Building from source
+## Disclaimer
 
-The source code is provided for people who want to inspect or build the application.
-
-Requirements:
-
-- Windows 10/11, 64-bit
-- Python 3.10 or newer, 64-bit
-
-Run build_exe.bat. The script creates a local virtual environment, installs the packages from requirements.txt, checks the Python files, and builds the executable with PyInstaller. The result is written to dist\GradeTracker.exe.
-
-The PyInstaller configuration is in GradeTracker.spec. Build output and logs are not part of the source tree.
-
-## Project files
-
-The Python modules are kept in the repository root because the application imports them directly:
-
-- main.py — application entry point
-- qt_main.py — Qt interface and application logic
-- browser_connector.py — browser connection and diary response capture
-- grade_core.py — grade parsing and local grade database
-- homework_core.py — homework and attachment data
-- download_core.py — attachment download handling
-- performance_core.py — analytics and chart data
-- refresh_core.py — safe replacement of local grade snapshots
-- search_core.py — search indexing
-
-## Notes
-
-GradeTracker is an independent, unofficial project. It is not affiliated with or endorsed by Gosuslugi or the My School service. Availability of diary data and attachments depends on the service and the signed-in account.
+GradeTracker is an independent, unofficial project. It is not affiliated with, endorsed by, or operated by Gosuslugi or the My School service. Available data and attachment access depend on the service and the signed-in account.
