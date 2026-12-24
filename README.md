@@ -10,16 +10,16 @@ Download **GradeTracker.exe** from the [latest release](https://github.com/WeiNo
 
 ### Android
 
-The Android application is currently distributed as source code. Open the Android project in Android Studio and build the `app` module. See [`Android/README.md`](Android/README.md) for requirements and build steps. A ready-to-install APK is not attached to the latest release yet.
+An Android release build is not published yet. Build requirements and verification notes are documented in [`Android/README.md`](Android/README.md). The Android source package is being prepared for publication in the repository.
 
 ## Platforms
 
-| Platform | Technology | Source |
+| Platform | Technology | Source / documentation |
 | --- | --- | --- |
 | Windows | Python, PySide6, SQLite, browser automation | [`Windows/`](Windows/) |
-| Android | Kotlin, Android WebView, SQLite | [`Android/SourceProject.zip`](Android/SourceProject.zip) |
+| Android | Kotlin, Android WebView, SQLite | [Build notes](Android/README.md) |
 
-The applications are maintained in one repository but have separate platform-specific implementations and local databases. They both connect to the diary service independently; local data is not automatically synchronized between a Windows PC and an Android device.
+The applications have separate platform-specific implementations and local databases. They both connect to the diary service independently; local data is not automatically synchronized between a Windows PC and an Android device.
 
 ## Features
 
@@ -42,13 +42,13 @@ The optional PIN protects the application interface; it does not encrypt the loc
 ## Build from source
 
 - **Windows:** use [`Windows/build_exe.bat`](Windows/build_exe.bat). Requirements and details are documented in [`Windows/README.md`](Windows/README.md).
-- **Android:** open the extracted Android Studio project from [`Android/SourceProject.zip`](Android/SourceProject.zip). Requirements and commands are documented in [`Android/README.md`](Android/README.md).
+- **Android:** the Android project uses Kotlin, Gradle, and Android Studio. See [`Android/README.md`](Android/README.md) for requirements. The source package is not included in this repository revision yet.
 
 Generated executables, APKs, databases, logs, caches, signing keys, and build output are intentionally kept out of the source tree. Release binaries belong in GitHub Release assets.
 
 ## Project status
 
-The Windows desktop release is available. Android source has been added for review and local builds; an Android release build still needs device-level verification before distribution.
+The Windows desktop release is available. Android build documentation is present, but the Android source package and a distributable APK have not yet been published here.
 
 ## Disclaimer
 
