@@ -13,25 +13,28 @@ This repository maintains two independently versioned applications.
 ## Android
 
 - Development branch: [`android`](https://github.com/WeiNoi/GradeTracker/tree/android)
-- Latest published release: **0.9.5**
-- Release: [android-0.9.5](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.5)
-- APK: [MoiZnaniya-debug.apk](https://github.com/WeiNoi/GradeTracker/releases/download/android-0.9.5/MoiZnaniya-debug.apk)
-- Version code: **9**
+- Latest published release: **0.9.6**
+- Release: [android-0.9.6](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.6)
+- APK: [MoiZnaniya-debug.apk](https://github.com/WeiNoi/GradeTracker/releases/download/android-0.9.6/MoiZnaniya-debug.apk)
 - Future release tags: `android-X.Y.Z`
 
-### 0.9.5 highlights
+### 0.9.6 highlights
 
-- Full-screen interactive chart with zoom, pinch zoom, horizontal panning and point details.
-- Improved chart colors and readability.
-- New Discord-inspired gray theme alongside dark and light.
-- Redesigned update dialog with formatted release notes.
-- Kotlin compilation fix and retained safe-area handling.
+- Explicit selection between Dark, Gray, and Light themes.
+- Pinch-to-zoom, panning, and smooth scaling for charts.
+- Built-in viewer for PDF, PNG, JPG, and JPEG attachments.
+- Image zoom and pan, plus PDF page navigation and scrolling.
+- Open supported attachments directly from grades, subjects, and other entries.
 
-The 0.9.5 APK is published. The `android` branch source snapshot is still at 0.9.4 and needs to be synchronized with the 0.9.5 project package separately; the release tag currently points to the existing branch commit. Do not assume the branch source contains all 0.9.5 changes until that synchronization is completed.
+See the [0.9.6 release page](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.6) for the complete notes and APK.
+
+### Source snapshot note
+
+The tags `android-0.9.5` and `android-0.9.6` currently resolve to the same Git commit. Therefore, the repository snapshot attached to the 0.9.6 tag is not a verified representation of all changes described in the 0.9.6 release. The published APK is the current Android distribution; source synchronization remains separate.
 
 ## Historical versions
 
-The [`Old_Versions/`](Old_Versions/) folder lists source ZIP downloads for older releases. Android 0.9.4 is retained there as the previous version.
+The [`Old_Versions/`](Old_Versions/) folder lists GitHub-generated ZIP archives for historical source snapshots. Android 0.9.5 is now archived there as the previous Android release; 0.9.4 and earlier snapshots remain available as well.
 
 ## Release rules
 
