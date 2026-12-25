@@ -13,23 +13,25 @@ This repository maintains two independently versioned applications.
 ## Android
 
 - Development branch: [`android`](https://github.com/WeiNoi/GradeTracker/tree/android)
-- Prepared version: **0.9.5** (version code 9)
-- Last published release: [android-0.9.4](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.4)
-- 0.9.5 APK publication: pending a verified build and matching release asset
-- Release asset name: `MoiZnaniya-debug.apk`
+- Latest published release: **0.9.5**
+- Release: [android-0.9.5](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.5)
+- APK: [MoiZnaniya-debug.apk](https://github.com/WeiNoi/GradeTracker/releases/download/android-0.9.5/MoiZnaniya-debug.apk)
+- Version code: **9**
 - Future release tags: `android-X.Y.Z`
 
-The Android 0.9.5 update adds a full-screen interactive chart with zoom and panning, chart readability improvements, a third gray theme, and a redesigned update dialog. The Android branch currently contains the 0.9.4 source snapshot; it must be synchronized with the verified 0.9.5 source before the repository can be considered fully updated to 0.9.5.
+### 0.9.5 highlights
+
+- Full-screen interactive chart with zoom, pinch zoom, horizontal panning and point details.
+- Improved chart colors and readability.
+- New Discord-inspired gray theme alongside dark and light.
+- Redesigned update dialog with formatted release notes.
+- Kotlin compilation fix and retained safe-area handling.
+
+The 0.9.5 APK is published. The `android` branch source snapshot is still at 0.9.4 and needs to be synchronized with the 0.9.5 project package separately; the release tag currently points to the existing branch commit. Do not assume the branch source contains all 0.9.5 changes until that synchronization is completed.
 
 ## Historical versions
 
-The [`Old_Versions/`](Old_Versions/) folder contains direct ZIP download links for historical source snapshots:
-
-- 0.9.2 — original shared baseline.
-- Android 0.9.3 — previous Android release.
-- Android 0.9.4 — previous Android release; archived after preparation of 0.9.5.
-
-The links point to GitHub-generated source archives for the exact tags, so the contents remain tied to the historical commits.
+The [`Old_Versions/`](Old_Versions/) folder lists source ZIP downloads for older releases. Android 0.9.4 is retained there as the previous version.
 
 ## Release rules
 
