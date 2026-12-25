@@ -4,6 +4,9 @@ The Windows desktop client is written in Python and PySide6. It connects to the 
 
 ## Download
 
+**Current version:** 0.9.2. Windows development is maintained in the [pc branch](https://github.com/WeiNoi/GradeTracker/tree/pc). The current executable is available from the [0.9.2 release](https://github.com/WeiNoi/GradeTracker/releases/download/0.9.2/GradeTracker.exe).
+
+
 For normal use, download `GradeTracker.exe` from the [latest GitHub release](https://github.com/WeiNoi/GradeTracker/releases/latest). The executable is self-contained; Python and Qt do not need to be installed separately.
 
 ## Run from source
