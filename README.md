@@ -6,11 +6,11 @@ GradeTracker is an independent project with separate desktop and Android applica
 
 ### Windows
 
-Download **GradeTracker.exe** from the [latest release](https://github.com/WeiNoi/GradeTracker/releases/latest). The executable is self-contained; Python and Qt do not need to be installed separately.
+Download **GradeTracker.exe** from the [latest release](https://github.com/WeiNoi/GradeTracker/releases/tag/0.9.2). The executable is self-contained; Python and Qt do not need to be installed separately.
 
 ### Android
 
-Download **MoiZnaniya-debug.apk** from the [latest release](https://github.com/WeiNoi/GradeTracker/releases/latest). This is a debug build intended for testing, not a production-signed release package.
+Download **MoiZnaniya-debug.apk** from the [latest release](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.3). This is a debug build intended for testing, not a production-signed release package.
 
 Android 0.9.3 includes an in-app GitHub updater. It checks for a newer stable release when the app is resumed, at most once every five minutes, verifies the downloaded APK against the release asset's size and SHA-256 digest, and then opens Android's system installer. The updater only considers stable Android releases tagged android-X.Y.Z, so Windows releases cannot be mistaken for Android updates. Android still requires the user to confirm installation.
 
