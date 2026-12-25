@@ -11,8 +11,8 @@ android {
         applicationId = "ru.schoolmarks.mobile"
         minSdk = 23
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.4.0-android-fix34"
+        versionCode = 7
+        versionName = "0.9.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -44,4 +44,5 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.core:core:1.15.0")
 }
