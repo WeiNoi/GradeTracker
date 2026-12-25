@@ -1526,6 +1526,16 @@ class MainActivity : Activity() {
                 portal.loadUrl(uri.toString())
             } else Toast.makeText(this@MainActivity, "Разрешены только безопасные HTTPS-ссылки.", Toast.LENGTH_LONG).show()
         }
+        @JavascriptInterface fun checkAppUpdates() = runOnUiThread {
+            GitHubUpdateController.checkForUpdatesManually(this@MainActivity) { message ->
+                if (::dashboard.isInitialized && !isFinishing && !isDestroyed) {
+                    dashboard.evaluateJavascript(
+                        "window.onUpdateCheckResult && window.onUpdateCheckResult(${JSONObject.quote(message)})",
+                        null
+                    )
+                }
+            }
+        }
         @JavascriptInterface fun getPrefs() = runOnUiThread { publishPrefs() }
         @JavascriptInterface fun saveAutoRefresh(enabled: Boolean, value: Int, unit: String) = runOnUiThread { this@MainActivity.saveAutoRefresh(enabled, value, unit) }
         @JavascriptInterface fun setPersistSession(enabled: Boolean) = runOnUiThread {
