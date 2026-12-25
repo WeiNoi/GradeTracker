@@ -4,21 +4,21 @@ GradeTracker (Мои знания) is an independent desktop and Android applica
 
 ## Current downloads
 
-| Platform | Current release | Download |
+| Platform | Latest version | Download |
 | --- | --- | --- |
 | Windows / PC | 0.9.2 | [GradeTracker.exe](https://github.com/WeiNoi/GradeTracker/releases/tag/0.9.2) |
-| Android | 0.9.4 | [MoiZnaniya-debug.apk](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.4) |
+| Android | 0.9.5 (prepared) | APK publication pending a verified 0.9.5 build |
 
 The Windows executable is self-contained; Python and Qt do not need to be installed separately.
 
-The Android package is a debug build intended for testing. Android 0.9.4 includes safe-area handling for display cutouts, improved chart markers and average labels, simplified update settings, and the in-app GitHub updater. The updater checks stable Android releases, verifies the APK size and SHA-256 digest, and opens the Android package installer. Android still requires the user to confirm installation.
+Android 0.9.5 adds an expanded interactive chart view, improved chart styling, a Discord-inspired gray theme alongside dark and light themes, and a redesigned update notification dialog. The 0.9.5 source package has been prepared, but its APK has not yet been verified for publication. The last published Android APK remains [version 0.9.4](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.4).
 
 ## Repository structure
 
 | Branch / folder | Purpose |
 | --- | --- |
 | [`pc`](https://github.com/WeiNoi/GradeTracker/tree/pc) | Windows desktop source; current release baseline 0.9.2 |
-| [`android`](https://github.com/WeiNoi/GradeTracker/tree/android) | Android Studio project; current version 0.9.4 (version code 8) |
+| [`android`](https://github.com/WeiNoi/GradeTracker/tree/android) | Android Studio project; published source snapshot currently 0.9.4 |
 | `main` | Repository landing page and shared documentation |
 | [`Old_Versions/`](Old_Versions/) | Download links for historical source ZIP snapshots |
 
@@ -29,7 +29,7 @@ Open the Android Studio project from the `android` branch at `Android/AndroidPro
 - Grades grouped by subject and date, with search and filters.
 - Homework lists, task details, and attachment handling.
 - Average and weighted-average statistics, subject summaries, and performance charts.
-- Dark and light themes.
+- Dark, gray and light themes on the prepared Android 0.9.5 version.
 - Optional PIN protection and automatic refresh.
 - Import of supported diary JSON/HAR data and CSV export.
 - Browser-based authentication on Windows and an authenticated WebView session on Android.
