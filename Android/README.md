@@ -2,17 +2,16 @@
 
 The Android edition of GradeTracker is a Kotlin application with a local WebView dashboard and SQLite storage. It connects to the Gosuslugi My School diary through an authenticated WebView session.
 
-**Prepared Android version:** 0.9.5  
+**Latest release:** 0.9.5  
 **Version code:** 9  
-**Last published APK:** 0.9.4  
 **Minimum Android version:** Android 6.0 (API 23)  
 **Target SDK:** 35
 
 ## Download
 
-The latest published package is [MoiZnaniya-debug.apk (0.9.4)](https://github.com/WeiNoi/GradeTracker/releases/download/android-0.9.4/MoiZnaniya-debug.apk).
+[Download MoiZnaniya-debug.apk (0.9.5)](https://github.com/WeiNoi/GradeTracker/releases/download/android-0.9.5/MoiZnaniya-debug.apk).
 
-Android 0.9.5 is prepared, but its APK has not yet passed the final build verification and is not published. Do not treat the 0.9.4 APK as the 0.9.5 build.
+See the [0.9.5 release notes](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.5).
 
 This is a debug build intended for testing, not a production-signed release package.
 
@@ -20,7 +19,7 @@ This is a debug build intended for testing, not a production-signed release pack
 
 The maintained Android source is in the [`android` branch](https://github.com/WeiNoi/GradeTracker/tree/android), under `Android/AndroidProject/`. Open that project directory in Android Studio.
 
-The currently committed source snapshot is 0.9.4. The corrected 0.9.5 source package must be synchronized to this branch after its build is verified.
+**Source synchronization note:** the currently committed Android branch source is the 0.9.4 snapshot. The 0.9.5 APK is published, but the branch source has not yet been synchronized with the 0.9.5 project package.
 
 ## Features
 
@@ -29,7 +28,7 @@ The currently committed source snapshot is 0.9.4. The corrected 0.9.5 source pac
 - Average and weighted-average statistics, subject summaries, and performance charts.
 - Diary sign-in through an authenticated WebView session.
 - JSON/HAR import and CSV export.
-- Dark and light themes; the prepared 0.9.5 version adds a Discord-inspired gray theme.
+- Dark, gray and light themes in Android 0.9.5.
 - Optional PIN protection and automatic refresh.
 - Local SQLite storage with atomic replacement of the active grades-and-homework snapshot after a successful refresh.
 
@@ -37,7 +36,7 @@ The currently committed source snapshot is 0.9.4. The corrected 0.9.5 source pac
 
 - Full-screen interactive chart with zoom controls, pinch zoom, horizontal panning, and point details.
 - Improved chart colors, contrast, and readability.
-- Added a gray theme between the dark and light themes.
+- Added a Discord-inspired gray theme between the dark and light themes.
 - Redesigned the update notification dialog with formatted release notes.
 - Fixed Kotlin compilation errors in the update dialog implementation.
 - Retained safe-area handling for devices with display cutouts.
@@ -73,7 +72,7 @@ gradlew.bat --no-daemon --console=plain clean :app:assembleDebug
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-See the `android` branch for the committed Gradle configuration, application version, and complete Android source.
+See the `android` branch for the committed Gradle configuration and Android source. Note that the branch currently contains the 0.9.4 source snapshot, pending synchronization with 0.9.5.
 
 ## Data and privacy
 
