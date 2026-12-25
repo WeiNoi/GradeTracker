@@ -43,7 +43,8 @@ A successful diary refresh replaces the active local grades-and-homework snapsho
 
 ## GitHub auto-updates
 
-- The app checks the latest stable release of WeiNoi/GradeTracker whenever the main activity resumes, but makes no API request more often than once every five minutes.
+- The app checks GitHub when the main activity resumes, but makes no API request more often than once every five minutes.
+- It accepts only stable releases with tags in the format android-X.Y.Z that include MoiZnaniya-debug.apk. PC releases and the legacy unprefixed 0.9.2 tag are ignored.
 - Only a newer semantic version is offered. Drafts and prereleases are ignored.
 - The updater downloads MoiZnaniya-debug.apk from the release, verifies the declared byte size and SHA-256 digest, and then opens Android's package installer.
 - Android may ask the user to allow app installs from this source. The final installation still requires confirmation in Android's installer.
