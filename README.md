@@ -12,16 +12,18 @@ Download **GradeTracker.exe** from the [latest release](https://github.com/WeiNo
 
 Download **MoiZnaniya-debug.apk** from the [latest release](https://github.com/WeiNoi/GradeTracker/releases/latest). This is a debug build intended for testing, not a production-signed release package.
 
+Android 0.9.3 includes an in-app GitHub updater. It checks for a newer stable release when the app is resumed, at most once every five minutes, verifies the downloaded APK against the release asset's size and SHA-256 digest, and then opens Android's system installer. Android still requires the user to confirm installation.
+
 ## Source code
 
 Both platform implementations are included in this repository:
 
 | Platform | Technology | Source |
 | --- | --- | --- |
-| Windows | Python, PySide6, SQLite, browser automation | [`Windows/`](Windows/) |
-| Android | Kotlin, Android WebView, SQLite | [`Android/AndroidProject/`](Android/AndroidProject/) |
+| Windows | Python, PySide6, SQLite, browser automation | [Windows/](Windows/) |
+| Android | Kotlin, Android WebView, SQLite | [Android/AndroidProject/](Android/AndroidProject/) |
 
-Open `Android/AndroidProject` directly in Android Studio. Build requirements and instructions are in [`Android/README.md`](Android/README.md).
+Open Android/AndroidProject directly in Android Studio. Build requirements and instructions are in [Android/README.md](Android/README.md).
 
 The applications have separate platform-specific implementations and local databases. They connect to the diary service independently; local data is not automatically synchronized between a Windows PC and an Android device.
 
@@ -45,8 +47,8 @@ The optional PIN protects the application interface; it does not encrypt the loc
 
 ## Build from source
 
-- **Windows:** use [`Windows/build_exe.bat`](Windows/build_exe.bat). Requirements and details are documented in [`Windows/README.md`](Windows/README.md).
-- **Android:** open [`Android/AndroidProject/`](Android/AndroidProject/) in Android Studio, or run its Gradle Wrapper. See [`Android/README.md`](Android/README.md).
+- **Windows:** use [Windows/build_exe.bat](Windows/build_exe.bat). Requirements and details are documented in [Windows/README.md](Windows/README.md).
+- **Android:** open [Android/AndroidProject/](Android/AndroidProject/) in Android Studio, or run its Gradle Wrapper. See [Android/README.md](Android/README.md).
 
 Generated executables, APKs, databases, logs, caches, signing keys, and build output are intentionally kept out of the source tree. Release binaries belong in GitHub Release assets.
 
