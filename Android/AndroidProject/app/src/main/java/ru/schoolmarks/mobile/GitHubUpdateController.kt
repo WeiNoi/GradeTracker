@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Checks GitHub Releases and installs verified APK updates through Android's package installer. */
 internal object GitHubUpdateController {
-    private const val RELEASE_API = "https://api.github.com/repos/WeiNoi/GradeTracker/releases/latest"
+    private const val RELEASES_API = "https://api.github.com/repos/WeiNoi/GradeTracker/releases?per_page=50"
     private const val APK_ASSET_NAME = "MoiZnaniya-debug.apk"
     private const val PREF_LAST_CHECK = "update_last_check_at"
     private const val PREF_DISMISSED_TAG = "update_dismissed_tag"
@@ -95,7 +95,7 @@ internal object GitHubUpdateController {
     }
 
     private fun fetchLatestRelease(): ReleaseInfo {
-        val connection = (URL(RELEASE_API).openConnection() as HttpURLConnection).apply {
+        val connection = (URL(RELEASES_API).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = 12_000
             readTimeout = 20_000
@@ -108,51 +108,80 @@ internal object GitHubUpdateController {
         try {
             val status = connection.responseCode
             if (status !in 200..299) error("GitHub вернул HTTP $status")
-            val json = connection.inputStream.bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
-            if (json.optBoolean("draft", true) || json.optBoolean("prerelease", true)) {
-                error("Последний релиз не является стабильным")
+            val releases = connection.inputStream.bufferedReader(Charsets.UTF_8).use {
+                org.json.JSONArray(it.readText())
             }
 
-            val tag = json.optString("tag_name").trim()
-            val version = tag.removePrefix("v").removePrefix("V")
-            if (parseVersion(version) == null) error("Некорректная версия релиза: $tag")
+            var bestInfo: ReleaseInfo? = null
+            var bestVersion: List<Int>? = null
 
-            val assets = json.optJSONArray("assets") ?: error("В релизе нет файлов")
-            var apkAsset: JSONObject? = null
-            for (index in 0 until assets.length()) {
-                val asset = assets.optJSONObject(index) ?: continue
-                if (asset.optString("name") == APK_ASSET_NAME) {
-                    apkAsset = asset
-                    break
+            for (index in 0 until releases.length()) {
+                val json = releases.optJSONObject(index) ?: continue
+                if (json.optBoolean("draft", true) || json.optBoolean("prerelease", true)) continue
+
+                // Release tracks are repository-wide, so Android only accepts android-X.Y.Z tags.
+                val tag = json.optString("tag_name").trim()
+                val taggedVersion = parseAndroidReleaseVersion(tag) ?: continue
+
+                val assets = json.optJSONArray("assets") ?: continue
+                var apkAsset: JSONObject? = null
+                for (assetIndex in 0 until assets.length()) {
+                    val asset = assets.optJSONObject(assetIndex) ?: continue
+                    if (asset.optString("name") == APK_ASSET_NAME) {
+                        apkAsset = asset
+                        break
+                    }
+                }
+                val asset = apkAsset ?: continue
+                val downloadUrl = asset.optString("browser_download_url")
+                val parsedUrl = Uri.parse(downloadUrl)
+                if (!parsedUrl.scheme.equals("https", true) || !parsedUrl.host.equals("github.com", true)) continue
+
+                val size = asset.optLong("size", 0L)
+                if (size <= 0L || size > MAX_APK_BYTES) continue
+                val digestField = asset.optString("digest").trim()
+                val sha256 = digestField.takeIf { it.startsWith("sha256:", true) }
+                    ?.substringAfter(':')
+                    ?.lowercase(Locale.ROOT)
+                    ?.takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+                    ?: continue
+
+                val info = ReleaseInfo(
+                    tag = tag,
+                    version = taggedVersion.first,
+                    title = json.optString("name").ifBlank { "Мои знания ${taggedVersion.first}" },
+                    notes = json.optString("body").trim().take(5000),
+                    downloadUrl = downloadUrl,
+                    assetSize = size,
+                    sha256 = sha256
+                )
+
+                if (bestVersion == null || compareVersions(taggedVersion.second, bestVersion!!) > 0) {
+                    bestVersion = taggedVersion.second
+                    bestInfo = info
                 }
             }
-            val asset = apkAsset ?: error("В релизе отсутствует $APK_ASSET_NAME")
-            val downloadUrl = asset.optString("browser_download_url")
-            val parsedUrl = Uri.parse(downloadUrl)
-            if (!parsedUrl.scheme.equals("https", true) || !parsedUrl.host.equals("github.com", true)) {
-                error("Недопустимый адрес APK")
-            }
 
-            val size = asset.optLong("size", 0L)
-            if (size <= 0L || size > MAX_APK_BYTES) error("Недопустимый размер APK")
-            val digestField = asset.optString("digest").trim()
-            val sha256 = digestField.takeIf { it.startsWith("sha256:", true) }
-                ?.substringAfter(':')
-                ?.lowercase(Locale.ROOT)
-                ?.takeIf { it.matches(Regex("[0-9a-f]{64}")) }
-
-            return ReleaseInfo(
-                tag = tag,
-                version = version,
-                title = json.optString("name").ifBlank { "Мои знания $version" },
-                notes = json.optString("body").trim().take(5000),
-                downloadUrl = downloadUrl,
-                assetSize = size,
-                sha256 = sha256
-            )
+            return bestInfo ?: error("Стабильный Android-релиз с APK не найден")
         } finally {
             connection.disconnect()
         }
+    }
+
+    private fun parseAndroidReleaseVersion(tag: String): Pair<String, List<Int>>? {
+        val match = Regex("^android-v?(\\d+\\.\\d+\\.\\d+)$", RegexOption.IGNORE_CASE).matchEntire(tag)
+            ?: return null
+        val version = match.groupValues[1]
+        val parsed = parseVersion(version) ?: return null
+        return version to parsed
+    }
+
+    private fun compareVersions(left: List<Int>, right: List<Int>): Int {
+        for (index in 0..2) {
+            val comparison = left[index].compareTo(right[index])
+            if (comparison != 0) return comparison
+        }
+        return 0
     }
 
     private fun parseVersion(raw: String): List<Int>? {
