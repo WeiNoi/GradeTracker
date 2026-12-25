@@ -94,6 +94,40 @@ internal object GitHubUpdateController {
         }
     }
 
+    fun checkForUpdatesManually(activity: Activity, onResult: (String) -> Unit) {
+        if (activity.isFinishing || activity.isDestroyed) return
+        if (checking) {
+            onResult("Проверка обновлений уже выполняется. Дождитесь её завершения.")
+            return
+        }
+
+        checking = true
+        activity.getSharedPreferences("grade_tracker_settings", Activity.MODE_PRIVATE)
+            .edit()
+            .putLong(PREF_LAST_CHECK, System.currentTimeMillis())
+            .apply()
+        onResult("Проверяем наличие обновлений на GitHub…")
+
+        worker.execute {
+            val result = runCatching { fetchLatestRelease() }
+            mainHandler.post {
+                checking = false
+                if (activity.isFinishing || activity.isDestroyed) return@post
+
+                result.onSuccess { latest ->
+                    if (isNewerVersion(latest.version, BuildConfig.VERSION_NAME)) {
+                        onResult("Доступно обновление до версии ${latest.version}.")
+                        showUpdatePrompt(activity, latest)
+                    } else {
+                        onResult("Обновлений нет. Установлена последняя версия ${BuildConfig.VERSION_NAME}.")
+                    }
+                }.onFailure { error ->
+                    onResult("Не удалось проверить обновления: ${error.message ?: "ошибка сети"}.")
+                }
+            }
+        }
+    }
+
     private fun fetchLatestRelease(): ReleaseInfo {
         val connection = (URL(RELEASES_API).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
