@@ -1,29 +1,28 @@
 # GradeTracker
 
-GradeTracker is an independent desktop and Android application for viewing grades, homework, and study performance from the Gosuslugi My School diary.
+GradeTracker (Мои знания) is an independent desktop and Android application for viewing grades, homework, and study performance from the Gosuslugi My School diary.
 
-The project maintains two separate release tracks in this repository: **Windows / PC** and **Android**. Each platform has its own source branch, version history, and release assets.
-
-## Downloads
+## Current downloads
 
 | Platform | Current release | Download |
 | --- | --- | --- |
 | Windows / PC | 0.9.2 | [GradeTracker.exe](https://github.com/WeiNoi/GradeTracker/releases/tag/0.9.2) |
-| Android | 0.9.3 | [MoiZnaniya-debug.apk](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.3) |
+| Android | 0.9.4 | [MoiZnaniya-debug.apk](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.4) |
 
 The Windows executable is self-contained; Python and Qt do not need to be installed separately.
 
-The Android package is a debug build intended for testing. Android 0.9.3 includes an in-app GitHub updater that checks for newer Android releases, downloads the APK, verifies its size and SHA-256 digest, and opens the Android package installer. Android still requires the user to confirm installation.
+The Android package is a debug build intended for testing. Android 0.9.4 includes safe-area handling for display cutouts, improved chart markers and average labels, simplified update settings, and the in-app GitHub updater. The updater checks stable Android releases, verifies the APK size and SHA-256 digest, and opens the Android package installer. Android still requires the user to confirm installation.
 
-## Source branches
+## Repository structure
 
-| Branch | Platform | Version baseline |
-| --- | --- | --- |
-| [`pc`](https://github.com/WeiNoi/GradeTracker/tree/pc) | Windows desktop | 0.9.2 |
-| [`android`](https://github.com/WeiNoi/GradeTracker/tree/android) | Android | 0.9.3 |
-| `main` | Repository landing page and shared baseline | 0.9.2 |
+| Branch / folder | Purpose |
+| --- | --- |
+| [`pc`](https://github.com/WeiNoi/GradeTracker/tree/pc) | Windows desktop source; current release baseline 0.9.2 |
+| [`android`](https://github.com/WeiNoi/GradeTracker/tree/android) | Android Studio project; current version 0.9.4 (version code 8) |
+| `main` | Repository landing page and shared documentation |
+| [`Old_Versions/`](Old_Versions/) | Download links for historical source ZIP snapshots |
 
-Open the Android Studio project in `Android/AndroidProject/` from the `android` branch. Windows source files are maintained in the `pc` branch.
+Open the Android Studio project from the `android` branch at `Android/AndroidProject/`. Windows source files are maintained in the `pc` branch. The platform branches are the authoritative source trees; the `main` branch is used for repository-level documentation.
 
 ## Features
 
@@ -52,9 +51,9 @@ GitHub Releases belong to the repository, not to an individual branch, so platfo
 - Windows releases use tags in the format `pc-X.Y.Z` and include `GradeTracker.exe`.
 - Android releases use tags in the format `android-X.Y.Z` and include `MoiZnaniya-debug.apk`.
 
-The existing unprefixed `0.9.2` release is retained as the shared historical baseline. The Android updater only considers stable `android-X.Y.Z` releases, so Windows releases cannot be mistaken for Android updates.
+The existing unprefixed `0.9.2` release is retained as the historical baseline. The Android updater only considers stable `android-X.Y.Z` releases, so Windows releases cannot be mistaken for Android updates.
 
-See [RELEASE_TRACKS.md](RELEASE_TRACKS.md) for the release conventions.
+See [RELEASE_TRACKS.md](RELEASE_TRACKS.md) for the release conventions and [Old_Versions/](Old_Versions/) for historical ZIP downloads.
 
 ## Disclaimer
 
