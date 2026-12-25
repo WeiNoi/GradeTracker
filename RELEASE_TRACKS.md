@@ -13,17 +13,21 @@ This repository maintains two independently versioned applications.
 ## Android
 
 - Development branch: [`android`](https://github.com/WeiNoi/GradeTracker/tree/android)
-- Current version: **0.9.4** (version code 8)
-- Current release: [android-0.9.4](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.4)
-- Release asset: `MoiZnaniya-debug.apk`
+- Prepared version: **0.9.5** (version code 9)
+- Last published release: [android-0.9.4](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.4)
+- 0.9.5 APK publication: pending a verified build and matching release asset
+- Release asset name: `MoiZnaniya-debug.apk`
 - Future release tags: `android-X.Y.Z`
+
+The Android 0.9.5 update adds a full-screen interactive chart with zoom and panning, chart readability improvements, a third gray theme, and a redesigned update dialog. The Android branch currently contains the 0.9.4 source snapshot; it must be synchronized with the verified 0.9.5 source before the repository can be considered fully updated to 0.9.5.
 
 ## Historical versions
 
-The [`Old_Versions/`](Old_Versions/) folder contains direct ZIP download links for the historical source snapshots:
+The [`Old_Versions/`](Old_Versions/) folder contains direct ZIP download links for historical source snapshots:
 
 - 0.9.2 — original shared baseline.
 - Android 0.9.3 — previous Android release.
+- Android 0.9.4 — previous Android release; archived after preparation of 0.9.5.
 
 The links point to GitHub-generated source archives for the exact tags, so the contents remain tied to the historical commits.
 
