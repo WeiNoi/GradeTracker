@@ -2,14 +2,17 @@
 
 The Android edition of GradeTracker is a Kotlin application with a local WebView dashboard and SQLite storage. It connects to the Gosuslugi My School diary through an authenticated WebView session.
 
-**Current Android version:** 0.9.3  
-**Version code:** 7  
+**Prepared Android version:** 0.9.5  
+**Version code:** 9  
+**Last published APK:** 0.9.4  
 **Minimum Android version:** Android 6.0 (API 23)  
 **Target SDK:** 35
 
 ## Download
 
-Download [MoiZnaniya-debug.apk](https://github.com/WeiNoi/GradeTracker/releases/download/android-0.9.3/MoiZnaniya-debug.apk) from the Android 0.9.3 release.
+The latest published package is [MoiZnaniya-debug.apk (0.9.4)](https://github.com/WeiNoi/GradeTracker/releases/download/android-0.9.4/MoiZnaniya-debug.apk).
+
+Android 0.9.5 is prepared, but its APK has not yet passed the final build verification and is not published. Do not treat the 0.9.4 APK as the 0.9.5 build.
 
 This is a debug build intended for testing, not a production-signed release package.
 
@@ -17,7 +20,7 @@ This is a debug build intended for testing, not a production-signed release pack
 
 The maintained Android source is in the [`android` branch](https://github.com/WeiNoi/GradeTracker/tree/android), under `Android/AndroidProject/`. Open that project directory in Android Studio.
 
-Do not use the legacy Android project on `main` for current builds; it is retained as the shared historical 0.9.2 baseline.
+The currently committed source snapshot is 0.9.4. The corrected 0.9.5 source package must be synchronized to this branch after its build is verified.
 
 ## Features
 
@@ -26,13 +29,22 @@ Do not use the legacy Android project on `main` for current builds; it is retain
 - Average and weighted-average statistics, subject summaries, and performance charts.
 - Diary sign-in through an authenticated WebView session.
 - JSON/HAR import and CSV export.
-- Dark and light themes.
+- Dark and light themes; the prepared 0.9.5 version adds a Discord-inspired gray theme.
 - Optional PIN protection and automatic refresh.
 - Local SQLite storage with atomic replacement of the active grades-and-homework snapshot after a successful refresh.
 
+## Android 0.9.5 changes
+
+- Full-screen interactive chart with zoom controls, pinch zoom, horizontal panning, and point details.
+- Improved chart colors, contrast, and readability.
+- Added a gray theme between the dark and light themes.
+- Redesigned the update notification dialog with formatted release notes.
+- Fixed Kotlin compilation errors in the update dialog implementation.
+- Retained safe-area handling for devices with display cutouts.
+
 ## GitHub auto-updates
 
-Android 0.9.3 includes an in-app updater connected to the public `WeiNoi/GradeTracker` GitHub repository.
+The Android in-app updater is connected to the public `WeiNoi/GradeTracker` GitHub repository.
 
 - Checks for updates when the main activity resumes.
 - Makes no GitHub API request more often than once every five minutes.
@@ -50,7 +62,7 @@ The updater does not block normal app startup if GitHub is unavailable.
 Requirements:
 
 - Android Studio with Android SDK Platform 35.
-- JDK 17.
+- JDK 21.
 - Gradle 8.9 (downloaded by the included Gradle Wrapper).
 
 On Windows, run `build_apk.bat` from the project directory, or run:
@@ -61,7 +73,7 @@ gradlew.bat --no-daemon --console=plain clean :app:assembleDebug
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-See the `android` branch for the current Gradle configuration, application version, and complete Android source.
+See the `android` branch for the committed Gradle configuration, application version, and complete Android source.
 
 ## Data and privacy
 
