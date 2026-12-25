@@ -136,7 +136,7 @@ internal object GitHubUpdateController {
             instanceFollowRedirects = true
             setRequestProperty("Accept", "application/vnd.github+json")
             setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-            setRequestProperty("User-Agent", "MoiZnaniya-Android-Updater/0.9.3")
+            setRequestProperty("User-Agent", "MoiZnaniya-Android-Updater/0.9.4")
         }
 
         try {
@@ -306,7 +306,7 @@ internal object GitHubUpdateController {
             connectTimeout = 20_000
             readTimeout = 30_000
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "MoiZnaniya-Android-Updater/0.9.3")
+            setRequestProperty("User-Agent", "MoiZnaniya-Android-Updater/0.9.4")
             setRequestProperty("Accept", "application/vnd.android.package-archive")
         }
 
