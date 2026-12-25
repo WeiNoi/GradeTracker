@@ -1,56 +1,88 @@
-# Android application
+# Moi Znaniya for Android
 
-The Android app is written in Kotlin. Its interface is a local WebView dashboard backed by SQLite, while authentication and diary access use the signed-in WebView session.
+The Android edition of GradeTracker is a Kotlin application with a local WebView dashboard and SQLite storage. It connects to the Gosuslugi My School diary through an authenticated WebView session.
 
-## Source
+**Current version:** 0.9.3  
+**Version code:** 7  
+**Minimum Android version:** Android 6.0 (API 23)  
+**Target SDK:** 35
 
-The complete Android Studio project is in [AndroidProject/](AndroidProject/). Open that exact folder in Android Studio; do not open the outer Android/ documentation folder.
+## Download
 
-The project includes the Gradle Wrapper, Kotlin sources, WebView dashboard, Android manifest, app resources, and build configuration.
+Download **[MoiZnaniya-debug.apk](https://github.com/WeiNoi/GradeTracker/releases/download/android-0.9.3/MoiZnaniya-debug.apk)** from the Android 0.9.3 release.
 
-## Requirements
+This is a debug build intended for testing, not a production-signed release package.
+
+## Features
+
+- Grades grouped by subject and date, with search and filters.
+- Homework lists, task details, and attachment handling.
+- Average and weighted-average statistics, subject summaries, and performance charts.
+- Diary sign-in through an authenticated WebView session.
+- JSON/HAR import and CSV export.
+- Dark and light themes.
+- Optional PIN protection and automatic refresh.
+- Local SQLite storage with atomic replacement of the active grades-and-homework snapshot after a successful refresh.
+
+## GitHub auto-updates
+
+Android 0.9.3 includes an in-app updater connected to the public `WeiNoi/GradeTracker` GitHub repository.
+
+- Checks for updates when the main activity resumes.
+- Makes no GitHub API request more often than once every five minutes.
+- Accepts only stable releases tagged `android-X.Y.Z` that contain `MoiZnaniya-debug.apk`.
+- Ignores Windows releases, drafts, prereleases, and the legacy unprefixed `0.9.2` release.
+- Shows the available version and release notes before downloading.
+- Downloads the APK and verifies its declared file size and SHA-256 digest.
+- Opens Android's system package installer after verification.
+
+Android may ask the user to allow app installs from this source. The final installation must be confirmed in Android's installer. A successful in-place update also requires the same application ID and signing certificate as the installed app.
+
+The updater does not block normal app startup if GitHub is unavailable.
+
+## Build from source
+
+Open `Android/AndroidProject/` in Android Studio.
+
+Requirements:
 
 - Android Studio with Android SDK Platform 35.
 - JDK 17.
 - Gradle 8.9 (downloaded by the included Gradle Wrapper).
-- Android 6.0 (API 23) or newer for a device or emulator.
 
-## Build
+On Windows, run `build_apk.bat` from the project directory, or run:
 
-On Windows:
+```bat
+gradlew.bat --no-daemon --console=plain clean :app:assembleDebug
+```
 
-1. Open Android/AndroidProject in Android Studio and allow Gradle sync to finish.
-2. Install Android SDK Platform 35 if prompted.
-3. Run build_apk.bat from the project folder, or run gradlew.bat --no-daemon --console=plain clean :app:assembleDebug.
+On macOS or Linux, run:
 
-On macOS or Linux, run ./gradlew --no-daemon --console=plain clean :app:assembleDebug.
+```sh
+./gradlew --no-daemon --console=plain clean :app:assembleDebug
+```
 
-The debug APK is written to app/build/outputs/apk/debug/app-debug.apk.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Application details
 
-- Application ID: ru.schoolmarks.mobile (debug application ID: ru.schoolmarks.mobile.debug).
-- Version: 0.9.3 (version code 7; debug build adds the -debug version suffix).
-- Minimum Android version: 6.0 (API 23).
+- Application ID: `ru.schoolmarks.mobile`.
+- Debug application ID: `ru.schoolmarks.mobile.debug`.
+- Version: `0.9.3` (version code 7; debug builds add the `-debug` version suffix).
+- Minimum Android version: Android 6.0 (API 23).
 - Target Android SDK: 35.
 - Java/Kotlin bytecode target: 17.
 
-## Included functionality
+## Data and privacy
 
-The Android app includes grade and homework views, search and filters, analytics and performance charts, attachment opening and downloading, diary sign-in through WebView, JSON/HAR import, CSV export, dark and light themes, optional PIN protection, automatic refresh, and local SQLite storage.
+The app works with one active diary at a time. It does not maintain separate local profiles for different diary accounts. An incomplete refresh leaves the previous complete snapshot in place. Android and Windows maintain separate local databases; there is no automatic cross-device data synchronization.
 
-A successful diary refresh replaces the active local grades-and-homework snapshot atomically. The app does not maintain separate local profiles for different diary accounts. An incomplete refresh leaves the previous complete snapshot in place. Android and Windows maintain separate local databases; there is no automatic cross-device data synchronization.
+The optional PIN protects the application interface; it does not encrypt the local database or the WebView session.
 
-## GitHub auto-updates
+## Release track
 
-- The app checks GitHub when the main activity resumes, but makes no API request more often than once every five minutes.
-- It accepts only stable releases with tags in the format android-X.Y.Z that include MoiZnaniya-debug.apk. PC releases and the legacy unprefixed 0.9.2 tag are ignored.
-- Only a newer semantic version is offered. Drafts and prereleases are ignored.
-- The updater downloads MoiZnaniya-debug.apk from the release, verifies the declared byte size and SHA-256 digest, and then opens Android's package installer.
-- Android may ask the user to allow app installs from this source. The final installation still requires confirmation in Android's installer.
-- An update can be installed over the current app only when the package ID and signing certificate match. Debug APKs built with different local debug keystores may not update over one another.
-- A failed network check does not block the app from opening.
+Android development takes place in the [`android` branch](https://github.com/WeiNoi/GradeTracker/tree/android). Future Android releases use tags in the format `android-X.Y.Z` and include `MoiZnaniya-debug.apk`. The updater only checks this Android release track.
 
-## Release status
+## Disclaimer
 
-The currently published 0.9.2 release is the baseline. This source changes the Android app to 0.9.3; publish the matching MoiZnaniya-debug.apk asset with a 0.9.3 release after building and testing it. The Android APK remains a debug build intended for testing, not a production-signed release package.
+Moi Znaniya is an independent, unofficial application. It is not affiliated with, endorsed by, or operated by Gosuslugi or the My School service. Data and attachment availability depend on the service and the signed-in account.
