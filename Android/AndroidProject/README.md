@@ -1,7 +1,7 @@
-# GradeTracker Android project
+# Android project snapshot
 
-Open this directory in Android Studio. The project uses the included Gradle Wrapper and requires JDK 17 and Android SDK Platform 35.
+This directory is retained in the `main` branch as part of the repository's historical shared baseline. It is not the active Android source tree.
 
-On Windows, run `build_apk.bat` to build the debug APK. On macOS or Linux, run `./gradlew --no-daemon --console=plain clean :app:assembleDebug`.
+For the current Android 0.9.4 project, switch to the [`android` branch](https://github.com/WeiNoi/GradeTracker/tree/android) and open `Android/AndroidProject/` in Android Studio.
 
-The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. Build output, IDE metadata, local SDK settings, signing keys, and generated packages are excluded by `.gitignore`.
+See the [Android 0.9.4 release](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.4) for the installable APK and the current branch README for build instructions.
