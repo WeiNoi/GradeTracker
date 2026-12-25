@@ -1,29 +1,29 @@
 # GradeTracker
 
-GradeTracker is an independent project with separate desktop and Android applications for viewing grades and homework from the Gosuslugi My School diary.
+GradeTracker is an independent desktop and Android application for viewing grades, homework, and study performance from the Gosuslugi My School diary.
+
+The project maintains two separate release tracks in this repository: **Windows / PC** and **Android**. Each platform has its own source branch, version history, and release assets.
 
 ## Downloads
 
-### Windows
-
-Download **GradeTracker.exe** from the [latest release](https://github.com/WeiNoi/GradeTracker/releases/latest). The executable is self-contained; Python and Qt do not need to be installed separately.
-
-### Android
-
-Download **MoiZnaniya-debug.apk** from the [latest release](https://github.com/WeiNoi/GradeTracker/releases/latest). This is a debug build intended for testing, not a production-signed release package.
-
-## Source code
-
-Both platform implementations are included in this repository:
-
-| Platform | Technology | Source |
+| Platform | Current release | Download |
 | --- | --- | --- |
-| Windows | Python, PySide6, SQLite, browser automation | [`Windows/`](Windows/) |
-| Android | Kotlin, Android WebView, SQLite | [`Android/AndroidProject/`](Android/AndroidProject/) |
+| Windows / PC | 0.9.2 | [GradeTracker.exe](https://github.com/WeiNoi/GradeTracker/releases/tag/0.9.2) |
+| Android | 0.9.3 | [MoiZnaniya-debug.apk](https://github.com/WeiNoi/GradeTracker/releases/tag/android-0.9.3) |
 
-Open `Android/AndroidProject` directly in Android Studio. Build requirements and instructions are in [`Android/README.md`](Android/README.md).
+The Windows executable is self-contained; Python and Qt do not need to be installed separately.
 
-The applications have separate platform-specific implementations and local databases. They connect to the diary service independently; local data is not automatically synchronized between a Windows PC and an Android device.
+The Android package is a debug build intended for testing. Android 0.9.3 includes an in-app GitHub updater that checks for newer Android releases, downloads the APK, verifies its size and SHA-256 digest, and opens the Android package installer. Android still requires the user to confirm installation.
+
+## Source branches
+
+| Branch | Platform | Version baseline |
+| --- | --- | --- |
+| [`pc`](https://github.com/WeiNoi/GradeTracker/tree/pc) | Windows desktop | 0.9.2 |
+| [`android`](https://github.com/WeiNoi/GradeTracker/tree/android) | Android | 0.9.3 |
+| `main` | Repository landing page and shared baseline | 0.9.2 |
+
+Open the Android Studio project in `Android/AndroidProject/` from the `android` branch. Windows source files are maintained in the `pc` branch.
 
 ## Features
 
@@ -35,24 +35,26 @@ The applications have separate platform-specific implementations and local datab
 - Import of supported diary JSON/HAR data and CSV export.
 - Browser-based authentication on Windows and an authenticated WebView session on Android.
 
-Feature availability can differ slightly between platforms. Check the platform-specific source and documentation for the exact implementation.
+Feature availability can differ slightly between platforms. See the platform-specific documentation for implementation details.
 
 ## Data and synchronization
 
 Each platform keeps its own local data. A diary refresh targets one active diary at a time. A completed refresh replaces the local grades and homework snapshot as a single operation; incomplete or failed refreshes must not leave a mixed snapshot. Import is a separate operation and merges records by their local keys.
 
-The optional PIN protects the application interface; it does not encrypt the local database or the browser/WebView session.
+The Windows and Android applications maintain separate local databases. They do not automatically synchronize data between devices.
 
-## Build from source
+The optional PIN protects the application interface; it does not encrypt the local database or browser/WebView session.
 
-- **Windows:** use [`Windows/build_exe.bat`](Windows/build_exe.bat). Requirements and details are documented in [`Windows/README.md`](Windows/README.md).
-- **Android:** open [`Android/AndroidProject/`](Android/AndroidProject/) in Android Studio, or run its Gradle Wrapper. See [`Android/README.md`](Android/README.md).
+## Release versioning
 
-Generated executables, APKs, databases, logs, caches, signing keys, and build output are intentionally kept out of the source tree. Release binaries belong in GitHub Release assets.
+GitHub Releases belong to the repository, not to an individual branch, so platform-specific tags keep the two release tracks separate:
 
-## Project status
+- Windows releases use tags in the format `pc-X.Y.Z` and include `GradeTracker.exe`.
+- Android releases use tags in the format `android-X.Y.Z` and include `MoiZnaniya-debug.apk`.
 
-The Windows desktop release and an Android debug APK are available from GitHub Releases. Both platform source trees are published here. The Android APK is a debug build; test it before wider distribution.
+The existing unprefixed `0.9.2` release is retained as the shared historical baseline. The Android updater only considers stable `android-X.Y.Z` releases, so Windows releases cannot be mistaken for Android updates.
+
+See [RELEASE_TRACKS.md](RELEASE_TRACKS.md) for the release conventions.
 
 ## Disclaimer
 
