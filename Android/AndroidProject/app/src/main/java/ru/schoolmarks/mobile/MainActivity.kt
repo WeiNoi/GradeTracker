@@ -44,6 +44,8 @@ import android.widget.ScrollView
 import android.widget.Toast
 import android.text.InputType
 import android.text.method.PasswordTransformationMethod
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONArray
@@ -486,6 +488,7 @@ class MainActivity : Activity() {
         portalLayer.addView(portal, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(portalLayer, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        applySafeContentInsets()
         applyNativeTheme()
     }
 
@@ -925,6 +928,22 @@ class MainActivity : Activity() {
             // This avoids changing the established Gosuslugi/ESIA session behaviour.
             CookieManager.getInstance().setAcceptThirdPartyCookies(portal, false)
         }
+    }
+
+    private fun applySafeContentInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
+            val safeInsets = windowInsets.getInsetsIgnoringVisibility(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(
+                safeInsets.left,
+                safeInsets.top,
+                safeInsets.right,
+                safeInsets.bottom
+            )
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(root)
     }
 
     private fun applyImmersiveMode() {
